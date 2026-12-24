@@ -65,6 +65,8 @@ def verifies(config):
 
 def explain(method, body):
     code = str(body.get('error') or 'unknown_error')
+    if code == 'invalid_auth' and method == 'apps.connections.open':
+        return 'Slack refused the App Token (invalid_auth). It starts with xapp- and needs the scope connections:write.'
     parts = ['Slack refused %s: %s.' % (method, code)]
     if code == 'missing_scope':
         parts.append('The app needs the scope "%s". Add it under OAuth & Permissions, then reinstall the app.'
