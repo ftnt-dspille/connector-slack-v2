@@ -89,8 +89,8 @@ playbooks:
     - {name: reason, kind: textarea, label: Reason, required: true}
     - {name: duration, kind: select, label: For how long, options: [1 hour, 1 day, Until released], default: 1 day}
     unauthenticated_input: true
-    inputExternalUser: true
-    external_channel_list:
+    inputInternalUsers: true
+    inline_channel_list:
     - /api/3/picklists/afb18b7f-510b-471a-9b9c-7f4646edd4ee
     owner_detail:
       isAssigned: false

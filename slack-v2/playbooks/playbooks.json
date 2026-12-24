@@ -28,7 +28,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1798082506,
+          "lastModifyDate": 1798083244,
           "collection": "/api/3/workflow_collections/26a6b337-b4f6-56b9-974d-39f670e9fa99",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/a588b05a-1362-5b47-8633-70fd0487b6fb",
@@ -352,7 +352,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1798082506,
+          "lastModifyDate": 1798083244,
           "collection": "/api/3/workflow_collections/26a6b337-b4f6-56b9-974d-39f670e9fa99",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/fbd0d1f4-6c3b-5354-bf14-bbc48055c404",
@@ -432,8 +432,8 @@
               "description": "<p>{{ vars.input.params.evidence }}</p><p>Isolating it cuts its network until somebody releases it.</p>",
               "arguments": {
                 "unauthenticated_input": true,
-                "inputExternalUser": true,
-                "external_channel_list": [
+                "inputInternalUsers": true,
+                "inline_channel_list": [
                   "/api/3/picklists/afb18b7f-510b-471a-9b9c-7f4646edd4ee"
                 ],
                 "owner_detail": {
@@ -523,7 +523,7 @@
                   "enabled": false,
                   "smtpParameters": []
                 },
-                "inline_channel_list": []
+                "external_channel_list": []
               },
               "status": null,
               "top": "250",
@@ -614,7 +614,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1798082506,
+          "lastModifyDate": 1798083244,
           "collection": "/api/3/workflow_collections/26a6b337-b4f6-56b9-974d-39f670e9fa99",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/70101a98-50e3-57be-8fb2-0b67b790aac4",
@@ -848,7 +848,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1798082506,
+          "lastModifyDate": 1798083244,
           "collection": "/api/3/workflow_collections/26a6b337-b4f6-56b9-974d-39f670e9fa99",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/a57c3312-2524-5d5a-b3eb-2357b1dd379e",
@@ -1144,7 +1144,7 @@
             "bot_context"
           ],
           "synchronous": false,
-          "lastModifyDate": 1798082506,
+          "lastModifyDate": 1798083244,
           "collection": "/api/3/workflow_collections/26a6b337-b4f6-56b9-974d-39f670e9fa99",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/39206746-cdb3-5abb-b554-8227b16f172e",
