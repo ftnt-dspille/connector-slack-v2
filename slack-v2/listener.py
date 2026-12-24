@@ -13,6 +13,7 @@ from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 
 import websocket
+from connectors.core.connector import ConnectorError
 
 from . import bot, forms, soar
 from .client import GROUP_ID, SlackClient, SlackError, verifies
@@ -75,7 +76,8 @@ class Bot(object):
                     pause = LONGEST_PAUSE
             except Exception as err:
                 logger.warning('Connection lost: %s: %s', type(err).__name__, err)
-                self.state('failed', 'The bot cannot reach Slack: %s' % type(err).__name__)
+                reason = str(err) if isinstance(err, ConnectorError) else type(err).__name__
+                self.state('failed', 'The bot cannot reach Slack: %s' % reason)
             self.ended.wait(pause)
             pause = min(pause * 2, LONGEST_PAUSE)
         self.workers.shutdown(wait=True)

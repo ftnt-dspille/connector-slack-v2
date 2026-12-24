@@ -179,3 +179,10 @@ def test_no_secret_on_the_command_line_or_disk(world, tmp_path):
     for path in tmp_path.rglob('*'):
         if path.is_file():
             assert b'xapp-mock' not in path.read_bytes() and b'xoxb-mock' not in path.read_bytes()
+
+
+def test_the_health_check_says_why_the_bot_is_deaf(world, monkeypatch):
+    bot, broken = part('bot'), dict(world.config, app_token='xapp', config_id='broken')
+    bot.start(broken, wait=3)
+    until(lambda: bot.read_state('broken').get('state') == 'failed')
+    assert 'xapp-' in bot.problem(broken)
