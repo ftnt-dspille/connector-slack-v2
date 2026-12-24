@@ -1,0 +1,186 @@
+{
+ "api.test": [],
+ "apps.connections.open": [],
+ "auth.test": [],
+ "chat.delete": [
+  "chat:write"
+ ],
+ "chat.getPermalink": [],
+ "chat.postEphemeral": [
+  "chat:write"
+ ],
+ "chat.postMessage": [
+  "chat:write"
+ ],
+ "chat.update": [
+  "chat:write"
+ ],
+ "conversations.archive": [
+  "groups:write",
+  "im:write",
+  "mpim:write",
+  "channels:write",
+  "channels:manage"
+ ],
+ "conversations.close": [
+  "groups:write",
+  "im:write",
+  "mpim:write",
+  "channels:write",
+  "channels:manage"
+ ],
+ "conversations.create": [
+  "groups:write",
+  "im:write",
+  "mpim:write",
+  "channels:write",
+  "channels:manage"
+ ],
+ "conversations.history": [
+  "groups:history",
+  "im:history",
+  "mpim:history",
+  "channels:history"
+ ],
+ "conversations.info": [
+  "groups:read",
+  "im:read",
+  "mpim:read",
+  "channels:read"
+ ],
+ "conversations.invite": [
+  "channels:write.invites",
+  "groups:write.invites",
+  "channels:manage",
+  "groups:write",
+  "im:write",
+  "mpim:write"
+ ],
+ "conversations.join": [
+  "channels:join"
+ ],
+ "conversations.kick": [
+  "groups:write",
+  "channels:manage"
+ ],
+ "conversations.leave": [
+  "groups:write",
+  "im:write",
+  "mpim:write",
+  "channels:write",
+  "channels:manage"
+ ],
+ "conversations.list": [
+  "groups:read",
+  "im:read",
+  "mpim:read",
+  "channels:read"
+ ],
+ "conversations.members": [
+  "groups:read",
+  "im:read",
+  "mpim:read",
+  "channels:read"
+ ],
+ "conversations.open": [
+  "channels:manage",
+  "groups:write",
+  "im:write",
+  "mpim:write"
+ ],
+ "conversations.rename": [
+  "groups:write",
+  "im:write",
+  "mpim:write",
+  "channels:write",
+  "channels:manage"
+ ],
+ "conversations.replies": [
+  "groups:history",
+  "im:history",
+  "mpim:history",
+  "channels:history"
+ ],
+ "conversations.setPurpose": [
+  "channels:write.topic",
+  "groups:write.topic",
+  "mpim:write.topic",
+  "im:write.topic",
+  "channels:manage",
+  "groups:write",
+  "im:write",
+  "mpim:write"
+ ],
+ "conversations.setTopic": [
+  "channels:write.topic",
+  "groups:write.topic",
+  "mpim:write.topic",
+  "im:write.topic",
+  "channels:manage",
+  "groups:write",
+  "im:write",
+  "mpim:write"
+ ],
+ "conversations.unarchive": [
+  "groups:write",
+  "im:write",
+  "mpim:write",
+  "channels:write",
+  "channels:manage"
+ ],
+ "emoji.list": [
+  "emoji:read"
+ ],
+ "files.completeUploadExternal": [
+  "files:write"
+ ],
+ "files.delete": [
+  "files:write"
+ ],
+ "files.getUploadURLExternal": [
+  "files:write"
+ ],
+ "files.info": [
+  "files:read"
+ ],
+ "files.list": [
+  "files:read"
+ ],
+ "pins.add": [
+  "pins:write"
+ ],
+ "pins.list": [
+  "pins:read"
+ ],
+ "pins.remove": [
+  "pins:write"
+ ],
+ "reactions.add": [
+  "reactions:write"
+ ],
+ "reactions.remove": [
+  "reactions:write"
+ ],
+ "usergroups.create": [
+  "usergroups:write"
+ ],
+ "usergroups.list": [
+  "usergroups:read"
+ ],
+ "usergroups.users.list": [
+  "usergroups:read"
+ ],
+ "usergroups.users.update": [
+  "usergroups:write"
+ ],
+ "users.info": [
+  "users:read"
+ ],
+ "users.list": [
+  "users:read"
+ ],
+ "users.lookupByEmail": [
+  "users:read.email"
+ ],
+ "views.publish": []
+}

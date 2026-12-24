@@ -1,0 +1,1268 @@
+{
+  "type": "workflow_collections",
+  "macros": [],
+  "exported_tags": [
+    "bot_enabled",
+    "whois"
+  ],
+  "data": [
+    {
+      "@type": "WorkflowCollection",
+      "name": "Sample - Slack v2 - 1.0.0",
+      "description": "Use-case playbooks for the Slack v2 connector: open and close an incident channel, get a decision from a person in Slack, warn a user about their account, and answer a command typed in Slack. Each does one job end to end and writes a plain-language summary.",
+      "visible": true,
+      "image": null,
+      "uuid": "26a6b337-b4f6-56b9-974d-39f670e9fa99",
+      "recordTags": [],
+      "workflows": [
+        {
+          "@type": "Workflow",
+          "name": "Respond: Open an Incident Channel",
+          "aliasName": null,
+          "tag": "#Slack v2",
+          "recordTags": [],
+          "description": "Problem: an incident needs one place where the responders talk. Creates a channel, sets its topic, invites the responders, posts and pins the first message, then reads the members back. The summary has the link.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1798082506,
+          "collection": "/api/3/workflow_collections/26a6b337-b4f6-56b9-974d-39f670e9fa99",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/a588b05a-1362-5b47-8633-70fd0487b6fb",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "channel_name",
+                    "label": "Channel name, for example incident-1041",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "topic",
+                    "label": "What happened",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "people",
+                    "label": "Email addresses of the responders, separated by commas",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  }
+                ],
+                "title": "Respond: Open an Incident Channel",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "a1906635-8bbc-59b6-8871-a276ca86a3d7",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "channel_name": "{{vars.request.data[\"channel_name\"]}}",
+                      "topic": "{{vars.request.data[\"topic\"]}}",
+                      "people": "{{vars.request.data[\"people\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "a588b05a-1362-5b47-8633-70fd0487b6fb"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Create Channel",
+              "description": null,
+              "arguments": {
+                "connector": "slack-v2",
+                "operation": "create_channel",
+                "params": {
+                  "name": "{{ vars.input.params.channel_name | trim }}",
+                  "is_private": false
+                }
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "ff4ff755-9194-5d15-8460-fa819884ce26"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Set Topic",
+              "description": null,
+              "arguments": {
+                "connector": "slack-v2",
+                "operation": "set_channel_topic",
+                "params": {
+                  "channel": "{{ vars.steps.Create_Channel.data.channel.id }}",
+                  "topic": "{{ vars.input.params.topic }}"
+                }
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "5d693929-d6ab-5531-9190-d8576b82fc6b"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Invite Responders",
+              "description": null,
+              "arguments": {
+                "connector": "slack-v2",
+                "operation": "invite_user_to_channel",
+                "params": {
+                  "channel": "{{ vars.steps.Create_Channel.data.channel.id }}",
+                  "users": "{{ vars.input.params.people }}"
+                }
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "3dd0469c-bea1-5072-80dc-e6ae1994ed50"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "First Message",
+              "description": null,
+              "arguments": {
+                "connector": "slack-v2",
+                "operation": "send_message",
+                "params": {
+                  "channel": "{{ vars.steps.Create_Channel.data.channel.id }}",
+                  "message": "*{{ vars.input.params.topic }}*{{ \"\\n\" }}Opened by FortiSOAR. Please keep everything about this incident in this channel."
+                }
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "566e96bb-351a-5092-a61d-769eaf1c9c6e"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Pin It",
+              "description": null,
+              "arguments": {
+                "connector": "slack-v2",
+                "operation": "pin_message",
+                "params": {
+                  "channel": "{{ vars.steps.Create_Channel.data.channel.id }}",
+                  "timestamp": "{{ vars.steps.First_Message.data.ts }}"
+                }
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "ea40114a-1a26-5a1c-af3f-27958d994b72"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Members",
+              "description": null,
+              "arguments": {
+                "connector": "slack-v2",
+                "operation": "get_channel_members",
+                "params": {
+                  "channel": "{{ vars.steps.Create_Channel.data.channel.id }}"
+                }
+              },
+              "status": null,
+              "top": "900",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "d02988a4-8284-59ed-9918-6c2a651e8692"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Link",
+              "description": null,
+              "arguments": {
+                "connector": "slack-v2",
+                "operation": "get_message_link",
+                "params": {
+                  "channel": "{{ vars.steps.Create_Channel.data.channel.id }}",
+                  "timestamp": "{{ vars.steps.First_Message.data.ts }}"
+                }
+              },
+              "status": null,
+              "top": "1030",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "0554502d-cd07-5eff-894c-c72f8b7d1766"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Summary",
+              "description": null,
+              "arguments": {
+                "summary": "Channel #{{ vars.steps.Create_Channel.data.channel.name }} is open with {{ vars.steps.Read_Members.data.members | length }} members, the app included. First message: {{ vars.steps.Get_Link.data.permalink }}"
+              },
+              "status": null,
+              "top": "1160",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "38327806-b5f5-534c-b7dd-a09d16b7da92"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Create Channel",
+              "targetStep": "/api/3/workflow_steps/ff4ff755-9194-5d15-8460-fa819884ce26",
+              "sourceStep": "/api/3/workflow_steps/a588b05a-1362-5b47-8633-70fd0487b6fb",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "e72afda7-c148-51cf-9106-44cb34b1bea7"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Create Channel -> Set Topic",
+              "targetStep": "/api/3/workflow_steps/5d693929-d6ab-5531-9190-d8576b82fc6b",
+              "sourceStep": "/api/3/workflow_steps/ff4ff755-9194-5d15-8460-fa819884ce26",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "b65221ba-b7cd-5bf0-bc66-a1eb8012bab1"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Set Topic -> Invite Responders",
+              "targetStep": "/api/3/workflow_steps/3dd0469c-bea1-5072-80dc-e6ae1994ed50",
+              "sourceStep": "/api/3/workflow_steps/5d693929-d6ab-5531-9190-d8576b82fc6b",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "fa2404ce-ebff-5798-842b-177541213cc7"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Invite Responders -> First Message",
+              "targetStep": "/api/3/workflow_steps/566e96bb-351a-5092-a61d-769eaf1c9c6e",
+              "sourceStep": "/api/3/workflow_steps/3dd0469c-bea1-5072-80dc-e6ae1994ed50",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "18f1ed78-6924-5231-845d-a056713e5650"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "First Message -> Pin It",
+              "targetStep": "/api/3/workflow_steps/ea40114a-1a26-5a1c-af3f-27958d994b72",
+              "sourceStep": "/api/3/workflow_steps/566e96bb-351a-5092-a61d-769eaf1c9c6e",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "78accb07-4730-50d3-8e8a-b56cbc445431"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Pin It -> Read Members",
+              "targetStep": "/api/3/workflow_steps/d02988a4-8284-59ed-9918-6c2a651e8692",
+              "sourceStep": "/api/3/workflow_steps/ea40114a-1a26-5a1c-af3f-27958d994b72",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "933a3118-63da-50bf-9b93-9d31e3317c76"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Members -> Get Link",
+              "targetStep": "/api/3/workflow_steps/0554502d-cd07-5eff-894c-c72f8b7d1766",
+              "sourceStep": "/api/3/workflow_steps/d02988a4-8284-59ed-9918-6c2a651e8692",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a5667588-4400-5d84-85ff-400ec62c851d"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Link -> Summary",
+              "targetStep": "/api/3/workflow_steps/38327806-b5f5-534c-b7dd-a09d16b7da92",
+              "sourceStep": "/api/3/workflow_steps/0554502d-cd07-5eff-894c-c72f8b7d1766",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "08ffcf1f-9ffd-54de-8d0b-81e5cd731322"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "6684fa82-c236-58ef-bfe5-feb68023ab31",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Decide: Ask in Slack Before Isolating a Computer",
+          "aliasName": null,
+          "tag": "#Slack v2",
+          "recordTags": [],
+          "description": "Problem: isolating a computer stops someone from working, so a person should decide. Sends a form to a person or channel in Slack and waits. The summary says who decided what, and why. Put your isolation step after \"Approved\". Needs the bot, and \"Use for Manual Inputs\" run once.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1798082506,
+          "collection": "/api/3/workflow_collections/26a6b337-b4f6-56b9-974d-39f670e9fa99",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/fbd0d1f4-6c3b-5354-bf14-bbc48055c404",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "computer",
+                    "label": "Computer",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "evidence",
+                    "label": "What was seen",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "ask",
+                    "label": "Who to ask: an email address or a channel such as #soc-alerts",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  }
+                ],
+                "title": "Decide: Ask in Slack Before Isolating a Computer",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "77c0b354-c1fa-5ba1-9bca-0c272c8f2e4e",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "computer": "{{vars.request.data[\"computer\"]}}",
+                      "evidence": "{{vars.request.data[\"evidence\"]}}",
+                      "ask": "{{vars.request.data[\"ask\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "fbd0d1f4-6c3b-5354-bf14-bbc48055c404"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Ask",
+              "description": "<p>{{ vars.input.params.evidence }}</p><p>Isolating it cuts its network until somebody releases it.</p>",
+              "arguments": {
+                "unauthenticated_input": true,
+                "inputExternalUser": true,
+                "external_channel_list": [
+                  "/api/3/picklists/afb18b7f-510b-471a-9b9c-7f4646edd4ee"
+                ],
+                "owner_detail": {
+                  "isAssigned": false,
+                  "externalRecipients": "{{ vars.input.params.ask }}"
+                },
+                "type": "InputBased",
+                "input": {
+                  "schema": {
+                    "title": "Isolate {{ vars.input.params.computer }}?",
+                    "description": "<p>{{ vars.input.params.evidence }}</p><p>Isolating it cuts its network until somebody releases it.</p>",
+                    "inputVariables": [
+                      {
+                        "name": "reason",
+                        "type": "string",
+                        "label": "Reason",
+                        "title": "Text Area",
+                        "usable": true,
+                        "tooltip": "",
+                        "dataType": "text",
+                        "formType": "textarea",
+                        "required": true,
+                        "collection": false,
+                        "_expanded": true,
+                        "templateUrl": "app/components/form/fields/textarea.html",
+                        "defaultValue": null,
+                        "_previousName": "",
+                        "playbookField": true,
+                        "jinjaExpressionView": true,
+                        "useRecordFieldDefault": false,
+                        "requiredCondition": "required",
+                        "_addRequiredConditions": true
+                      },
+                      {
+                        "name": "duration",
+                        "type": "array",
+                        "label": "For how long",
+                        "title": "Dynamic List",
+                        "usable": true,
+                        "tooltip": "",
+                        "dataType": "dynamicList",
+                        "formType": "dynamicList",
+                        "required": false,
+                        "collection": false,
+                        "_expanded": true,
+                        "templateUrl": "app/components/form/fields/dynamicList.html",
+                        "defaultValue": "1 day",
+                        "_previousName": "",
+                        "playbookField": true,
+                        "jinjaExpressionView": true,
+                        "useRecordFieldDefault": false,
+                        "requiredCondition": "notrequired",
+                        "_addRequiredConditions": true,
+                        "options": [
+                          "1 hour",
+                          "1 day",
+                          "Until released"
+                        ],
+                        "searchable": false,
+                        "mmdUpdate": true,
+                        "lengthConstraint": true,
+                        "allowedGridColumn": false
+                      }
+                    ]
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Isolate",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/f1182c77-fc15-5b91-91c4-7d39a448ea54"
+                    },
+                    {
+                      "option": "Leave it",
+                      "step_iri": "/api/3/workflow_steps/bf1b56e9-6bdb-5d58-8c73-b2a26aa16f06"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": []
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "f690720e-f0de-5074-9a4e-b38d4d847331"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Approved",
+              "description": null,
+              "arguments": {
+                "summary": "Isolate {{ vars.input.params.computer }} ({{ vars.steps.Ask.input.duration }}). Decided by {{ vars.steps.Ask.input.slack_user_name }} ({{ vars.steps.Ask.input.slack_user_email }}) in Slack. Reason: {{ vars.steps.Ask.input.reason }}"
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "f1182c77-fc15-5b91-91c4-7d39a448ea54"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Declined",
+              "description": null,
+              "arguments": {
+                "summary": "{{ vars.input.params.computer }} stays on the network. Decided by {{ vars.steps.Ask.input.slack_user_name }} ({{ vars.steps.Ask.input.slack_user_email }}) in Slack. Reason: {{ vars.steps.Ask.input.reason }}"
+              },
+              "status": null,
+              "top": "380",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "bf1b56e9-6bdb-5d58-8c73-b2a26aa16f06"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Ask",
+              "targetStep": "/api/3/workflow_steps/f690720e-f0de-5074-9a4e-b38d4d847331",
+              "sourceStep": "/api/3/workflow_steps/fbd0d1f4-6c3b-5354-bf14-bbc48055c404",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "be944c5d-f62f-5cc8-a790-88b3b95b44f4"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Ask -> Approved",
+              "targetStep": "/api/3/workflow_steps/f1182c77-fc15-5b91-91c4-7d39a448ea54",
+              "sourceStep": "/api/3/workflow_steps/f690720e-f0de-5074-9a4e-b38d4d847331",
+              "label": "Isolate",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "24eb17f0-7ece-582e-9cb1-b18e040ff85b"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Ask -> Declined",
+              "targetStep": "/api/3/workflow_steps/bf1b56e9-6bdb-5d58-8c73-b2a26aa16f06",
+              "sourceStep": "/api/3/workflow_steps/f690720e-f0de-5074-9a4e-b38d4d847331",
+              "label": "Leave it",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "38fb4a78-7674-5c4c-8fd6-3d2310bea3fb"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "184870e4-174f-5b39-9398-4bb4c1719d93",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Notify: Warn a Person About Their Account",
+          "aliasName": null,
+          "tag": "#Slack v2",
+          "recordTags": [],
+          "description": "Problem: an alert names a user, and the fastest check is to ask that user. Looks the person up by email address, and writes to them directly. An unknown address ends with a summary that says so.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1798082506,
+          "collection": "/api/3/workflow_collections/26a6b337-b4f6-56b9-974d-39f670e9fa99",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/70101a98-50e3-57be-8fb2-0b67b790aac4",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "email",
+                    "label": "Email address",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "what",
+                    "label": "What was seen on the account",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  }
+                ],
+                "title": "Notify: Warn a Person About Their Account",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "06d61079-4695-529a-b18f-fd8075913dca",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "email": "{{vars.request.data[\"email\"]}}",
+                      "what": "{{vars.request.data[\"what\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "70101a98-50e3-57be-8fb2-0b67b790aac4"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Find Person",
+              "description": null,
+              "arguments": {
+                "connector": "slack-v2",
+                "operation": "get_user",
+                "params": {
+                  "search_by": "Email",
+                  "value": "{{ vars.input.params.email | trim }}"
+                },
+                "ignore_errors": true
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "4ba2bc47-5848-5cdf-ab27-9d7a17d56f90"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Found",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "person found",
+                    "condition": "{{ vars.steps.Find_Person.data.user.id is defined }}",
+                    "step_iri": "/api/3/workflow_steps/934087e7-e05a-518c-bb56-94e8dcac3fe6",
+                    "step_name": "Write"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/d411caeb-958c-5962-9192-20a046dd0ecb",
+                    "step_name": "Not Found"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "f7df6de7-ec72-543d-9092-187aab0dae97"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Write",
+              "description": null,
+              "arguments": {
+                "connector": "slack-v2",
+                "operation": "send_message",
+                "params": {
+                  "channel": "{{ vars.steps.Find_Person.data.user.id }}",
+                  "message": "Hello {{ vars.steps.Find_Person.data.user.profile.real_name }}, the security team saw this on your account: *{{ vars.input.params.what }}*. If this was not you, please answer here or call the service desk now."
+                }
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "934087e7-e05a-518c-bb56-94e8dcac3fe6"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Told",
+              "description": null,
+              "arguments": {
+                "summary": "{{ vars.steps.Find_Person.data.user.profile.real_name }} was told in Slack about: {{ vars.input.params.what }}"
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "7e2dbda4-c152-53e8-9a52-deec0c111d18"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Not Found",
+              "description": null,
+              "arguments": {
+                "summary": "Nobody in Slack has the address {{ vars.input.params.email }}. Nothing was sent."
+              },
+              "status": null,
+              "top": "510",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "d411caeb-958c-5962-9192-20a046dd0ecb"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Find Person",
+              "targetStep": "/api/3/workflow_steps/4ba2bc47-5848-5cdf-ab27-9d7a17d56f90",
+              "sourceStep": "/api/3/workflow_steps/70101a98-50e3-57be-8fb2-0b67b790aac4",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "dd8a8088-b296-527a-b342-c5f81bcfb1e1"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Find Person -> Found",
+              "targetStep": "/api/3/workflow_steps/f7df6de7-ec72-543d-9092-187aab0dae97",
+              "sourceStep": "/api/3/workflow_steps/4ba2bc47-5848-5cdf-ab27-9d7a17d56f90",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "57b44f22-7712-51e9-9c67-f5e57bf31482"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Found -> Write",
+              "targetStep": "/api/3/workflow_steps/934087e7-e05a-518c-bb56-94e8dcac3fe6",
+              "sourceStep": "/api/3/workflow_steps/f7df6de7-ec72-543d-9092-187aab0dae97",
+              "label": "person found",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f23c9ccc-dac3-59a6-9473-3f633f910ff2"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Found -> Not Found",
+              "targetStep": "/api/3/workflow_steps/d411caeb-958c-5962-9192-20a046dd0ecb",
+              "sourceStep": "/api/3/workflow_steps/f7df6de7-ec72-543d-9092-187aab0dae97",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a2e690ef-3c8d-5bc1-8c7e-b49597dffd7a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Write -> Told",
+              "targetStep": "/api/3/workflow_steps/7e2dbda4-c152-53e8-9a52-deec0c111d18",
+              "sourceStep": "/api/3/workflow_steps/934087e7-e05a-518c-bb56-94e8dcac3fe6",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "87f01bb0-3de0-5bee-ba8b-4564190ca550"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "e4b244db-6879-59e5-857e-3d314a948ddf",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Close: Finish an Incident Channel",
+          "aliasName": null,
+          "tag": "#Slack v2",
+          "recordTags": [],
+          "description": "Problem: the incident is over, and its channel should not stay open. Finds the channel, counts its messages, posts the outcome and archives it. The messages stay readable in Slack. An unknown channel ends with a summary that says so.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1798082506,
+          "collection": "/api/3/workflow_collections/26a6b337-b4f6-56b9-974d-39f670e9fa99",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/a57c3312-2524-5d5a-b3eb-2357b1dd379e",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "channel_name",
+                    "label": "Channel name",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "outcome",
+                    "label": "Outcome",
+                    "formType": "text",
+                    "dataType": "text",
+                    "type": "string"
+                  }
+                ],
+                "title": "Close: Finish an Incident Channel",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "a8822b7b-6893-546c-bc58-df5d73417f70",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "channel_name": "{{vars.request.data[\"channel_name\"]}}",
+                      "outcome": "{{vars.request.data[\"outcome\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "a57c3312-2524-5d5a-b3eb-2357b1dd379e"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Find Channel",
+              "description": null,
+              "arguments": {
+                "connector": "slack-v2",
+                "operation": "search_channel",
+                "params": {
+                  "search_name": "{{ vars.input.params.channel_name | trim }}",
+                  "search_type": "Exact"
+                }
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "097d7350-fc96-5754-a113-065c30c372f6"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Exists",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "channel exists",
+                    "condition": "{{ vars.steps.Find_Channel.data.count > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/f5c4071c-74fe-5d05-b335-50a03a58ed5e",
+                    "step_name": "Read Messages"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/654b372b-aa6b-5c55-a17f-32e36e52890b",
+                    "step_name": "No Such Channel"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "dded4254-dd2d-5d5b-9191-5d49dda990b4"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Messages",
+              "description": null,
+              "arguments": {
+                "connector": "slack-v2",
+                "operation": "get_message_history",
+                "params": {
+                  "channel": "{{ vars.steps.Find_Channel.data.channels[0].id }}",
+                  "limit": 1000
+                }
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "f5c4071c-74fe-5d05-b335-50a03a58ed5e"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Post Outcome",
+              "description": null,
+              "arguments": {
+                "connector": "slack-v2",
+                "operation": "send_message",
+                "params": {
+                  "channel": "{{ vars.steps.Find_Channel.data.channels[0].id }}",
+                  "message": "This incident is closed. *Outcome:* {{ vars.input.params.outcome }}"
+                }
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "ca850334-bcfe-5803-9b13-6fe056793436"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Archive",
+              "description": null,
+              "arguments": {
+                "connector": "slack-v2",
+                "operation": "archive_channel",
+                "params": {
+                  "channel": "{{ vars.steps.Find_Channel.data.channels[0].id }}"
+                }
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "97ac01d8-6069-5bb2-840e-40a1ee66e4df"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Closed",
+              "description": null,
+              "arguments": {
+                "summary": "Channel #{{ vars.input.params.channel_name | trim }} is archived. It held {{ vars.steps.Read_Messages.data.messages | length }} messages. Outcome: {{ vars.input.params.outcome }}"
+              },
+              "status": null,
+              "top": "900",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "7d043694-c6f1-553b-aab7-a7ac7470c772"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "No Such Channel",
+              "description": null,
+              "arguments": {
+                "summary": "No channel is called {{ vars.input.params.channel_name }}. Nothing was changed."
+              },
+              "status": null,
+              "top": "510",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "654b372b-aa6b-5c55-a17f-32e36e52890b"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Find Channel",
+              "targetStep": "/api/3/workflow_steps/097d7350-fc96-5754-a113-065c30c372f6",
+              "sourceStep": "/api/3/workflow_steps/a57c3312-2524-5d5a-b3eb-2357b1dd379e",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "4e5a44f8-f1aa-53a8-832c-f60ec255cf5c"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Find Channel -> Exists",
+              "targetStep": "/api/3/workflow_steps/dded4254-dd2d-5d5b-9191-5d49dda990b4",
+              "sourceStep": "/api/3/workflow_steps/097d7350-fc96-5754-a113-065c30c372f6",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "2cb61801-3aa9-53fc-b33f-360bb708830b"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Exists -> Read Messages",
+              "targetStep": "/api/3/workflow_steps/f5c4071c-74fe-5d05-b335-50a03a58ed5e",
+              "sourceStep": "/api/3/workflow_steps/dded4254-dd2d-5d5b-9191-5d49dda990b4",
+              "label": "channel exists",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "e800f970-ff68-513a-9886-fde596b83a07"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Exists -> No Such Channel",
+              "targetStep": "/api/3/workflow_steps/654b372b-aa6b-5c55-a17f-32e36e52890b",
+              "sourceStep": "/api/3/workflow_steps/dded4254-dd2d-5d5b-9191-5d49dda990b4",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "0f9846dc-facc-5e40-b51f-f12ea8e14aa1"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Messages -> Post Outcome",
+              "targetStep": "/api/3/workflow_steps/ca850334-bcfe-5803-9b13-6fe056793436",
+              "sourceStep": "/api/3/workflow_steps/f5c4071c-74fe-5d05-b335-50a03a58ed5e",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "527458ad-a133-5dba-b135-eae9606e8c48"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Post Outcome -> Archive",
+              "targetStep": "/api/3/workflow_steps/97ac01d8-6069-5bb2-840e-40a1ee66e4df",
+              "sourceStep": "/api/3/workflow_steps/ca850334-bcfe-5803-9b13-6fe056793436",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "2c7a1bc0-1c67-5f4f-8d51-6ae27d4567af"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Archive -> Closed",
+              "targetStep": "/api/3/workflow_steps/7d043694-c6f1-553b-aab7-a7ac7470c772",
+              "sourceStep": "/api/3/workflow_steps/97ac01d8-6069-5bb2-840e-40a1ee66e4df",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "35f187e7-c75b-5ef8-b16d-00dad1e5e143"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "4683bec8-803b-562c-9710-28ddf1b02c04",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Slack Command: whois",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [
+            "bot_enabled",
+            "whois"
+          ],
+          "description": "Runs when somebody writes \"/fortisoar whois <email address>\" in Slack, or mentions the app with it. Looks the person up and answers in the same place.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [
+            "address",
+            "bot_context"
+          ],
+          "synchronous": false,
+          "lastModifyDate": 1798082506,
+          "collection": "/api/3/workflow_collections/26a6b337-b4f6-56b9-974d-39f670e9fa99",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/39206746-cdb3-5abb-b554-8227b16f172e",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "step_variables": {
+                  "input": {
+                    "params": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/b348f017-9a94-471f-87f8-ce88b6a7ad62",
+              "group": null,
+              "uuid": "39206746-cdb3-5abb-b554-8227b16f172e"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Prepare",
+              "description": null,
+              "arguments": {
+                "address": "{{ vars.bot_context.text | default(\"\", true) | trim }}"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "b8c56cf8-ae93-5625-a1b3-bfd57e704d6e"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Look Up",
+              "description": null,
+              "arguments": {
+                "connector": "slack-v2",
+                "operation": "get_user",
+                "params": {
+                  "search_by": "Email",
+                  "value": "{{ vars.address | replace(\"<mailto:\", \"\") | replace(\">\", \"\") | regex_replace(\"\\\\|.*\", \"\") }}"
+                },
+                "ignore_errors": true
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "5e43d521-f664-5a6d-8495-15e974bacde0"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Answer",
+              "description": null,
+              "arguments": {
+                "connector": "slack-v2",
+                "operation": "send_message",
+                "params": {
+                  "channel": "{{ vars.bot_context.channel_id or vars.bot_context.user_id }}",
+                  "thread_ts": "{{ vars.bot_context.ts }}",
+                  "message": "{% if vars.steps.Look_Up.data.user.id is defined %}*{{ vars.steps.Look_Up.data.user.profile.real_name }}*{% if vars.steps.Look_Up.data.user.profile.title %}, {{ vars.steps.Look_Up.data.user.profile.title }}{% endif %}, <@{{ vars.steps.Look_Up.data.user.id }}>{% else %}Nobody in Slack has the address {{ vars.address }}.{% endif %}"
+                }
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "d1d7b876-4a37-547f-8425-162030016998"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Prepare",
+              "targetStep": "/api/3/workflow_steps/b8c56cf8-ae93-5625-a1b3-bfd57e704d6e",
+              "sourceStep": "/api/3/workflow_steps/39206746-cdb3-5abb-b554-8227b16f172e",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "913961ba-66d9-539b-a8ec-5e793469b4db"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Prepare -> Look Up",
+              "targetStep": "/api/3/workflow_steps/5e43d521-f664-5a6d-8495-15e974bacde0",
+              "sourceStep": "/api/3/workflow_steps/b8c56cf8-ae93-5625-a1b3-bfd57e704d6e",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "38fa517a-9b09-56aa-b6b4-df8214317429"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Look Up -> Answer",
+              "targetStep": "/api/3/workflow_steps/d1d7b876-4a37-547f-8425-162030016998",
+              "sourceStep": "/api/3/workflow_steps/5e43d521-f664-5a6d-8495-15e974bacde0",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "14c69d52-0749-58d0-9d51-3857d1cf2ce6"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "0d02f34d-2ccd-514d-a85c-0bdb4d57b6de",
+          "owners": [],
+          "isPrivate": false
+        }
+      ]
+    }
+  ]
+}

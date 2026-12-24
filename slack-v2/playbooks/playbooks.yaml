@@ -1,0 +1,229 @@
+# Source of the sample playbook collection. Build playbooks.json from this file with scripts/build_playbooks.sh.
+collection: Sample - Slack v2 - 1.0.0
+description: 'Use-case playbooks for the Slack v2 connector: open and close an incident channel, get a decision from a person in Slack, warn a user about their account, and answer a command typed in Slack. Each does one job end to end and writes a plain-language summary.'
+visible: true
+playbooks:
+- name: 'Respond: Open an Incident Channel'
+  description: 'Problem: an incident needs one place where the responders talk. Creates a channel, sets its topic, invites the responders, posts and pins the first message, then reads the members back. The summary has the link.'
+  tag: '#Slack v2'
+  steps:
+  - name: Start
+    type: start
+    module: alerts
+    button_label: 'Respond: Open an Incident Channel'
+    requires_record: false
+    inputVariables:
+    - {name: channel_name, label: 'Channel name, for example incident-1041', formType: text}
+    - {name: topic, label: What happened, formType: text}
+    - {name: people, label: 'Email addresses of the responders, separated by commas', formType: text}
+    next: Create Channel
+  - name: Create Channel
+    type: connector
+    connector: slack-v2
+    operation: create_channel
+    params: {name: '{{ vars.input.params.channel_name | trim }}', is_private: false}
+    next: Set Topic
+  - name: Set Topic
+    type: connector
+    connector: slack-v2
+    operation: set_channel_topic
+    params: {channel: '{{ vars.steps.Create_Channel.data.channel.id }}', topic: '{{ vars.input.params.topic }}'}
+    next: Invite Responders
+  - name: Invite Responders
+    type: connector
+    connector: slack-v2
+    operation: invite_user_to_channel
+    params: {channel: '{{ vars.steps.Create_Channel.data.channel.id }}', users: '{{ vars.input.params.people }}'}
+    next: First Message
+  - name: First Message
+    type: connector
+    connector: slack-v2
+    operation: send_message
+    params: {channel: '{{ vars.steps.Create_Channel.data.channel.id }}', message: '*{{ vars.input.params.topic }}*{{ "\n" }}Opened by FortiSOAR. Please keep everything about this incident in this channel.'}
+    next: Pin It
+  - name: Pin It
+    type: connector
+    connector: slack-v2
+    operation: pin_message
+    params: {channel: '{{ vars.steps.Create_Channel.data.channel.id }}', timestamp: '{{ vars.steps.First_Message.data.ts }}'}
+    next: Read Members
+  - name: Read Members
+    type: connector
+    connector: slack-v2
+    operation: get_channel_members
+    params: {channel: '{{ vars.steps.Create_Channel.data.channel.id }}'}
+    next: Get Link
+  - name: Get Link
+    type: connector
+    connector: slack-v2
+    operation: get_message_link
+    params: {channel: '{{ vars.steps.Create_Channel.data.channel.id }}', timestamp: '{{ vars.steps.First_Message.data.ts }}'}
+    next: Summary
+  - name: Summary
+    type: set_variable
+    vars:
+      summary: 'Channel #{{ vars.steps.Create_Channel.data.channel.name }} is open with {{ vars.steps.Read_Members.data.members | length }} members, the app included. First message: {{ vars.steps.Get_Link.data.permalink }}'
+
+- name: 'Decide: Ask in Slack Before Isolating a Computer'
+  description: 'Problem: isolating a computer stops someone from working, so a person should decide. Sends a form to a person or channel in Slack and waits. The summary says who decided what, and why. Put your isolation step after "Approved". Needs the bot, and "Use for Manual Inputs" run once.'
+  tag: '#Slack v2'
+  steps:
+  - name: Start
+    type: start
+    module: alerts
+    button_label: 'Decide: Ask in Slack Before Isolating a Computer'
+    requires_record: false
+    inputVariables:
+    - {name: computer, label: Computer, formType: text}
+    - {name: evidence, label: What was seen, formType: text}
+    - {name: ask, label: 'Who to ask: an email address or a channel such as #soc-alerts', formType: text}
+    next: Ask
+  - name: Ask
+    type: manual_input
+    title: 'Isolate {{ vars.input.params.computer }}?'
+    description: '<p>{{ vars.input.params.evidence }}</p><p>Isolating it cuts its network until somebody releases it.</p>'
+    options:
+    - {display: Isolate, primary: true, next: Approved}
+    - {display: Leave it, next: Declined}
+    inputs:
+    - {name: reason, kind: textarea, label: Reason, required: true}
+    - {name: duration, kind: select, label: For how long, options: [1 hour, 1 day, Until released], default: 1 day}
+    unauthenticated_input: true
+    inputExternalUser: true
+    external_channel_list:
+    - /api/3/picklists/afb18b7f-510b-471a-9b9c-7f4646edd4ee
+    owner_detail:
+      isAssigned: false
+      externalRecipients: '{{ vars.input.params.ask }}'
+  - name: Approved
+    type: set_variable
+    vars:
+      summary: 'Isolate {{ vars.input.params.computer }} ({{ vars.steps.Ask.input.duration }}). Decided by {{ vars.steps.Ask.input.slack_user_name }} ({{ vars.steps.Ask.input.slack_user_email }}) in Slack. Reason: {{ vars.steps.Ask.input.reason }}'
+  - name: Declined
+    type: set_variable
+    vars:
+      summary: '{{ vars.input.params.computer }} stays on the network. Decided by {{ vars.steps.Ask.input.slack_user_name }} ({{ vars.steps.Ask.input.slack_user_email }}) in Slack. Reason: {{ vars.steps.Ask.input.reason }}'
+
+- name: 'Notify: Warn a Person About Their Account'
+  description: 'Problem: an alert names a user, and the fastest check is to ask that user. Looks the person up by email address, and writes to them directly. An unknown address ends with a summary that says so.'
+  tag: '#Slack v2'
+  steps:
+  - name: Start
+    type: start
+    module: alerts
+    button_label: 'Notify: Warn a Person About Their Account'
+    requires_record: false
+    inputVariables:
+    - {name: email, label: Email address, formType: text}
+    - {name: what, label: What was seen on the account, formType: text}
+    next: Find Person
+  - name: Find Person
+    type: connector
+    connector: slack-v2
+    operation: get_user
+    params: {search_by: Email, value: '{{ vars.input.params.email | trim }}'}
+    ignore_errors: true
+    next: Found
+  - name: Found
+    type: decision
+    conditions:
+    - display: person found
+      when: '{{ vars.steps.Find_Person.data.user.id is defined }}'
+      next: Write
+    default: Not Found
+  - name: Write
+    type: connector
+    connector: slack-v2
+    operation: send_message
+    params: {channel: '{{ vars.steps.Find_Person.data.user.id }}', message: 'Hello {{ vars.steps.Find_Person.data.user.profile.real_name }}, the security team saw this on your account: *{{ vars.input.params.what }}*. If this was not you, please answer here or call the service desk now.'}
+    next: Told
+  - name: Told
+    type: set_variable
+    vars:
+      summary: '{{ vars.steps.Find_Person.data.user.profile.real_name }} was told in Slack about: {{ vars.input.params.what }}'
+  - name: Not Found
+    type: set_variable
+    vars:
+      summary: 'Nobody in Slack has the address {{ vars.input.params.email }}. Nothing was sent.'
+
+- name: 'Close: Finish an Incident Channel'
+  description: 'Problem: the incident is over, and its channel should not stay open. Finds the channel, counts its messages, posts the outcome and archives it. The messages stay readable in Slack. An unknown channel ends with a summary that says so.'
+  tag: '#Slack v2'
+  steps:
+  - name: Start
+    type: start
+    module: alerts
+    button_label: 'Close: Finish an Incident Channel'
+    requires_record: false
+    inputVariables:
+    - {name: channel_name, label: Channel name, formType: text}
+    - {name: outcome, label: Outcome, formType: text}
+    next: Find Channel
+  - name: Find Channel
+    type: connector
+    connector: slack-v2
+    operation: search_channel
+    params: {search_name: '{{ vars.input.params.channel_name | trim }}', search_type: Exact}
+    next: Exists
+  - name: Exists
+    type: decision
+    conditions:
+    - display: channel exists
+      when: '{{ vars.steps.Find_Channel.data.count > 0 }}'
+      next: Read Messages
+    default: No Such Channel
+  - name: Read Messages
+    type: connector
+    connector: slack-v2
+    operation: get_message_history
+    params: {channel: '{{ vars.steps.Find_Channel.data.channels[0].id }}', limit: 1000}
+    next: Post Outcome
+  - name: Post Outcome
+    type: connector
+    connector: slack-v2
+    operation: send_message
+    params: {channel: '{{ vars.steps.Find_Channel.data.channels[0].id }}', message: 'This incident is closed. *Outcome:* {{ vars.input.params.outcome }}'}
+    next: Archive
+  - name: Archive
+    type: connector
+    connector: slack-v2
+    operation: archive_channel
+    params: {channel: '{{ vars.steps.Find_Channel.data.channels[0].id }}'}
+    next: Closed
+  - name: Closed
+    type: set_variable
+    vars:
+      summary: 'Channel #{{ vars.input.params.channel_name | trim }} is archived. It held {{ vars.steps.Read_Messages.data.messages | length }} messages. Outcome: {{ vars.input.params.outcome }}'
+  - name: No Such Channel
+    type: set_variable
+    vars:
+      summary: 'No channel is called {{ vars.input.params.channel_name }}. Nothing was changed.'
+
+- name: 'Slack Command: whois'
+  description: 'Runs when somebody writes "/fortisoar whois <email address>" in Slack, or mentions the app with it. Looks the person up and answers in the same place.'
+  tags: [bot_enabled, whois]
+  parameters: {address: string, bot_context: object}
+  steps:
+  - name: Start
+    type: start
+    next: Prepare
+  - name: Prepare
+    type: set_variable
+    vars:
+      address: '{{ vars.bot_context.text | default("", true) | trim }}'
+    next: Look Up
+  - name: Look Up
+    type: connector
+    connector: slack-v2
+    operation: get_user
+    params: {search_by: Email, value: '{{ vars.address | replace("<mailto:", "") | replace(">", "") | regex_replace("\\|.*", "") }}'}
+    ignore_errors: true
+    next: Answer
+  - name: Answer
+    type: connector
+    connector: slack-v2
+    operation: send_message
+    params:
+      channel: '{{ vars.bot_context.channel_id or vars.bot_context.user_id }}'
+      thread_ts: '{{ vars.bot_context.ts }}'
+      message: '{% if vars.steps.Look_Up.data.user.id is defined %}*{{ vars.steps.Look_Up.data.user.profile.real_name }}*{% if vars.steps.Look_Up.data.user.profile.title %}, {{ vars.steps.Look_Up.data.user.profile.title }}{% endif %}, <@{{ vars.steps.Look_Up.data.user.id }}>{% else %}Nobody in Slack has the address {{ vars.address }}.{% endif %}'

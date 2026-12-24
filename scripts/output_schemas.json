@@ -1,0 +1,908 @@
+{
+ "add_reactions": {
+  "ok": ""
+ },
+ "archive_channel": {
+  "ok": ""
+ },
+ "call_api": {
+  "ok": "",
+  "team": {
+   "domain": "",
+   "email_domain": "",
+   "icon": {
+    "image_default": ""
+   },
+   "id": "",
+   "name": ""
+  }
+ },
+ "close_channel": {
+  "ok": ""
+ },
+ "create_channel": {
+  "channel": {
+   "context_team_id": "",
+   "created": "",
+   "creator": "",
+   "id": "",
+   "is_archived": "",
+   "is_channel": "",
+   "is_ext_shared": "",
+   "is_general": "",
+   "is_group": "",
+   "is_im": "",
+   "is_member": "",
+   "is_mpim": "",
+   "is_org_shared": "",
+   "is_pending_ext_shared": "",
+   "is_private": "",
+   "is_shared": "",
+   "name": "",
+   "name_normalized": "",
+   "pending_shared": [],
+   "previous_names": [],
+   "purpose": {
+    "creator": "",
+    "last_set": "",
+    "value": ""
+   },
+   "topic": {
+    "creator": "",
+    "last_set": "",
+    "value": ""
+   },
+   "unlinked": "",
+   "updated": ""
+  },
+  "ok": ""
+ },
+ "create_group": {
+  "ok": "",
+  "usergroup": {
+   "auto_provision": "",
+   "auto_type": "",
+   "created_by": "",
+   "date_create": "",
+   "date_delete": "",
+   "date_update": "",
+   "deleted_by": "",
+   "description": "",
+   "handle": "",
+   "id": "",
+   "is_external": "",
+   "is_subteam": "",
+   "is_usergroup": "",
+   "name": "",
+   "prefs": {
+    "channels": [
+     ""
+    ],
+    "groups": []
+   },
+   "team_id": "",
+   "updated_by": "",
+   "user_count": "",
+   "users": []
+  }
+ },
+ "create_multi_person_direct_message": {
+  "already_open": "",
+  "channel": {
+   "context_team_id": "",
+   "created": "",
+   "creator": "",
+   "id": "",
+   "is_archived": "",
+   "is_channel": "",
+   "is_ext_shared": "",
+   "is_general": "",
+   "is_group": "",
+   "is_im": "",
+   "is_member": "",
+   "is_mpim": "",
+   "is_org_shared": "",
+   "is_pending_ext_shared": "",
+   "is_private": "",
+   "is_shared": "",
+   "name": "",
+   "name_normalized": "",
+   "pending_shared": [],
+   "previous_names": [],
+   "purpose": {
+    "creator": "",
+    "last_set": "",
+    "value": ""
+   },
+   "topic": {
+    "creator": "",
+    "last_set": "",
+    "value": ""
+   },
+   "unlinked": "",
+   "updated": ""
+  },
+  "no_op": "",
+  "ok": ""
+ },
+ "delete_file": {
+  "ok": ""
+ },
+ "delete_message": {
+  "channel": "",
+  "ok": "",
+  "ts": ""
+ },
+ "get_channel_info": {
+  "channel": {
+   "context_team_id": "",
+   "created": "",
+   "creator": "",
+   "id": "",
+   "is_archived": "",
+   "is_channel": "",
+   "is_ext_shared": "",
+   "is_general": "",
+   "is_group": "",
+   "is_im": "",
+   "is_member": "",
+   "is_mpim": "",
+   "is_org_shared": "",
+   "is_pending_ext_shared": "",
+   "is_private": "",
+   "is_shared": "",
+   "name": "",
+   "name_normalized": "",
+   "num_members": "",
+   "pending_shared": [],
+   "previous_names": [],
+   "purpose": {
+    "creator": "",
+    "last_set": "",
+    "value": ""
+   },
+   "topic": {
+    "creator": "",
+    "last_set": "",
+    "value": ""
+   },
+   "unlinked": "",
+   "updated": ""
+  },
+  "ok": ""
+ },
+ "get_channel_members": {
+  "members": [
+   ""
+  ],
+  "ok": "",
+  "response_metadata": {
+   "next_cursor": ""
+  }
+ },
+ "get_channel_options": [
+  ""
+ ],
+ "get_conversations_replies": {
+  "has_more": "",
+  "messages": [
+   {
+    "app_id": "",
+    "bot_id": "",
+    "bot_profile": {
+     "app_id": "",
+     "deleted": "",
+     "id": "",
+     "name": "",
+     "team_id": "",
+     "updated": "",
+     "user_id": ""
+    },
+    "is_locked": "",
+    "latest_reply": "",
+    "parent_user_id": "",
+    "reply_count": "",
+    "reply_users": [
+     ""
+    ],
+    "reply_users_count": "",
+    "subscribed": "",
+    "team": "",
+    "text": "",
+    "thread_ts": "",
+    "ts": "",
+    "type": "",
+    "user": ""
+   }
+  ],
+  "ok": "",
+  "response_metadata": {
+   "next_cursor": ""
+  }
+ },
+ "get_emojis": {
+  "cache_ts": "",
+  "emoji": {
+   "fortisoar": "",
+   "shipit": ""
+  },
+  "ok": ""
+ },
+ "get_file_info": {
+  "comments": [],
+  "file": {
+   "channels": [
+    ""
+   ],
+   "comments_count": "",
+   "created": "",
+   "display_as_bot": "",
+   "editable": "",
+   "external_type": "",
+   "file_access": "",
+   "filetype": "",
+   "groups": [],
+   "has_rich_preview": "",
+   "id": "",
+   "ims": [],
+   "is_external": "",
+   "is_public": "",
+   "is_starred": "",
+   "mimetype": "",
+   "mode": "",
+   "name": "",
+   "permalink": "",
+   "pretty_type": "",
+   "public_url_shared": "",
+   "shares": {},
+   "size": "",
+   "timestamp": "",
+   "title": "",
+   "url_private": "",
+   "url_private_download": "",
+   "user": "",
+   "user_team": "",
+   "username": ""
+  },
+  "ok": "",
+  "response_metadata": {
+   "next_cursor": ""
+  }
+ },
+ "get_group_options": [
+  ""
+ ],
+ "get_message_history": {
+  "channel_actions_count": "",
+  "channel_actions_ts": "",
+  "has_more": "",
+  "messages": [
+   {
+    "app_id": "",
+    "bot_id": "",
+    "bot_profile": {
+     "app_id": "",
+     "deleted": "",
+     "id": "",
+     "name": "",
+     "team_id": "",
+     "updated": "",
+     "user_id": ""
+    },
+    "edited": {
+     "ts": "",
+     "user": ""
+    },
+    "is_locked": "",
+    "latest_reply": "",
+    "reply_count": "",
+    "reply_users": [
+     ""
+    ],
+    "reply_users_count": "",
+    "subscribed": "",
+    "team": "",
+    "text": "",
+    "thread_ts": "",
+    "ts": "",
+    "type": "",
+    "user": ""
+   }
+  ],
+  "ok": "",
+  "pin_count": "",
+  "response_metadata": {
+   "next_cursor": ""
+  }
+ },
+ "get_message_link": {
+  "channel": "",
+  "ok": "",
+  "permalink": ""
+ },
+ "get_pinned_items": {
+  "items": [
+   {
+    "channel": "",
+    "created": "",
+    "created_by": "",
+    "message": {
+     "app_id": "",
+     "bot_id": "",
+     "bot_profile": {
+      "app_id": "",
+      "deleted": "",
+      "id": "",
+      "name": "",
+      "team_id": "",
+      "updated": "",
+      "user_id": ""
+     },
+     "edited": {
+      "ts": "",
+      "user": ""
+     },
+     "pinned_to": [
+      ""
+     ],
+     "reactions": [
+      {
+       "count": "",
+       "name": "",
+       "users": [
+        ""
+       ]
+      }
+     ],
+     "team": "",
+     "text": "",
+     "ts": "",
+     "type": "",
+     "user": ""
+    },
+    "type": ""
+   }
+  ],
+  "ok": ""
+ },
+ "get_user": {
+  "ok": "",
+  "user": {
+   "color": "",
+   "deleted": "",
+   "id": "",
+   "is_admin": "",
+   "is_app_user": "",
+   "is_bot": "",
+   "is_email_confirmed": "",
+   "is_owner": "",
+   "is_primary_owner": "",
+   "is_restricted": "",
+   "is_ultra_restricted": "",
+   "name": "",
+   "profile": {
+    "avatar_hash": "",
+    "display_name": "",
+    "display_name_normalized": "",
+    "email": "",
+    "first_name": "",
+    "image_192": "",
+    "image_24": "",
+    "image_48": "",
+    "last_name": "",
+    "phone": "",
+    "real_name": "",
+    "real_name_normalized": "",
+    "skype": "",
+    "status_emoji": "",
+    "status_expiration": "",
+    "status_text": "",
+    "team": "",
+    "title": ""
+   },
+   "real_name": "",
+   "team_id": "",
+   "tz": "",
+   "tz_label": "",
+   "tz_offset": "",
+   "updated": "",
+   "who_can_share_contact_card": ""
+  }
+ },
+ "get_user_groups": {
+  "ok": "",
+  "usergroups": [
+   {
+    "auto_provision": "",
+    "auto_type": "",
+    "created_by": "",
+    "date_create": "",
+    "date_delete": "",
+    "date_update": "",
+    "deleted_by": "",
+    "description": "",
+    "handle": "",
+    "id": "",
+    "is_external": "",
+    "is_subteam": "",
+    "is_usergroup": "",
+    "name": "",
+    "prefs": {
+     "channels": [],
+     "groups": []
+    },
+    "team_id": "",
+    "updated_by": "",
+    "users": [
+     ""
+    ]
+   }
+  ]
+ },
+ "get_user_options": [
+  ""
+ ],
+ "get_users_from_group": {
+  "ok": "",
+  "users": [
+   ""
+  ]
+ },
+ "invite_user_to_channel": {
+  "channel": {
+   "context_team_id": "",
+   "created": "",
+   "creator": "",
+   "id": "",
+   "is_archived": "",
+   "is_channel": "",
+   "is_ext_shared": "",
+   "is_general": "",
+   "is_group": "",
+   "is_im": "",
+   "is_member": "",
+   "is_mpim": "",
+   "is_org_shared": "",
+   "is_pending_ext_shared": "",
+   "is_private": "",
+   "is_shared": "",
+   "name": "",
+   "name_normalized": "",
+   "pending_shared": [],
+   "previous_names": [],
+   "purpose": {
+    "creator": "",
+    "last_set": "",
+    "value": ""
+   },
+   "topic": {
+    "creator": "",
+    "last_set": "",
+    "value": ""
+   },
+   "unlinked": "",
+   "updated": ""
+  },
+  "ok": ""
+ },
+ "join_channel": {
+  "channel": {
+   "context_team_id": "",
+   "created": "",
+   "creator": "",
+   "id": "",
+   "is_archived": "",
+   "is_channel": "",
+   "is_ext_shared": "",
+   "is_general": "",
+   "is_group": "",
+   "is_im": "",
+   "is_member": "",
+   "is_mpim": "",
+   "is_org_shared": "",
+   "is_pending_ext_shared": "",
+   "is_private": "",
+   "is_shared": "",
+   "name": "",
+   "name_normalized": "",
+   "pending_shared": [],
+   "previous_names": [
+    ""
+   ],
+   "purpose": {
+    "creator": "",
+    "last_set": "",
+    "value": ""
+   },
+   "topic": {
+    "creator": "",
+    "last_set": "",
+    "value": ""
+   },
+   "unlinked": "",
+   "updated": ""
+  },
+  "ok": ""
+ },
+ "leave_channel": {
+  "ok": ""
+ },
+ "list_channels": {
+  "channels": [
+   {
+    "context_team_id": "",
+    "created": "",
+    "creator": "",
+    "id": "",
+    "is_archived": "",
+    "is_channel": "",
+    "is_ext_shared": "",
+    "is_general": "",
+    "is_group": "",
+    "is_im": "",
+    "is_member": "",
+    "is_mpim": "",
+    "is_org_shared": "",
+    "is_pending_ext_shared": "",
+    "is_private": "",
+    "is_shared": "",
+    "name": "",
+    "name_normalized": "",
+    "num_members": "",
+    "pending_shared": [],
+    "previous_names": [],
+    "purpose": {
+     "creator": "",
+     "last_set": "",
+     "value": ""
+    },
+    "topic": {
+     "creator": "",
+     "last_set": "",
+     "value": ""
+    },
+    "unlinked": "",
+    "updated": ""
+   }
+  ],
+  "ok": "",
+  "response_metadata": {
+   "next_cursor": ""
+  }
+ },
+ "list_users": {
+  "cache_ts": "",
+  "members": [
+   {
+    "color": "",
+    "deleted": "",
+    "id": "",
+    "is_admin": "",
+    "is_app_user": "",
+    "is_bot": "",
+    "is_email_confirmed": "",
+    "is_owner": "",
+    "is_primary_owner": "",
+    "is_restricted": "",
+    "is_ultra_restricted": "",
+    "name": "",
+    "profile": {
+     "avatar_hash": "",
+     "display_name": "",
+     "display_name_normalized": "",
+     "email": "",
+     "first_name": "",
+     "image_192": "",
+     "image_24": "",
+     "image_48": "",
+     "last_name": "",
+     "phone": "",
+     "real_name": "",
+     "real_name_normalized": "",
+     "skype": "",
+     "status_emoji": "",
+     "status_expiration": "",
+     "status_text": "",
+     "team": "",
+     "title": ""
+    },
+    "real_name": "",
+    "team_id": "",
+    "tz": "",
+    "tz_label": "",
+    "tz_offset": "",
+    "updated": "",
+    "who_can_share_contact_card": ""
+   }
+  ],
+  "ok": "",
+  "response_metadata": {
+   "next_cursor": ""
+  }
+ },
+ "pin_message": {
+  "ok": ""
+ },
+ "remove_reaction": {
+  "ok": ""
+ },
+ "remove_user_from_channel": {
+  "ok": ""
+ },
+ "rename_channel": {
+  "channel": {
+   "context_team_id": "",
+   "created": "",
+   "creator": "",
+   "id": "",
+   "is_archived": "",
+   "is_channel": "",
+   "is_ext_shared": "",
+   "is_general": "",
+   "is_group": "",
+   "is_im": "",
+   "is_member": "",
+   "is_mpim": "",
+   "is_org_shared": "",
+   "is_pending_ext_shared": "",
+   "is_private": "",
+   "is_shared": "",
+   "name": "",
+   "name_normalized": "",
+   "pending_shared": [],
+   "previous_names": [
+    ""
+   ],
+   "purpose": {
+    "creator": "",
+    "last_set": "",
+    "value": ""
+   },
+   "topic": {
+    "creator": "",
+    "last_set": "",
+    "value": ""
+   },
+   "unlinked": "",
+   "updated": ""
+  },
+  "ok": ""
+ },
+ "search_channel": {
+  "channels": [
+   {
+    "context_team_id": "",
+    "created": "",
+    "creator": "",
+    "id": "",
+    "is_archived": "",
+    "is_channel": "",
+    "is_ext_shared": "",
+    "is_general": "",
+    "is_group": "",
+    "is_im": "",
+    "is_member": "",
+    "is_mpim": "",
+    "is_org_shared": "",
+    "is_pending_ext_shared": "",
+    "is_private": "",
+    "is_shared": "",
+    "name": "",
+    "name_normalized": "",
+    "num_members": "",
+    "pending_shared": [],
+    "previous_names": [
+     ""
+    ],
+    "purpose": {
+     "creator": "",
+     "last_set": "",
+     "value": ""
+    },
+    "topic": {
+     "creator": "",
+     "last_set": "",
+     "value": ""
+    },
+    "unlinked": "",
+    "updated": ""
+   }
+  ],
+  "count": "",
+  "ok": ""
+ },
+ "send_ephemeral_message": {
+  "message_ts": "",
+  "ok": ""
+ },
+ "send_input": {
+  "messages": [
+   {
+    "channel": "",
+    "ts": ""
+   }
+  ],
+  "ok": ""
+ },
+ "send_message": {
+  "channel": "",
+  "message": {
+   "app_id": "",
+   "bot_id": "",
+   "bot_profile": {
+    "app_id": "",
+    "deleted": "",
+    "id": "",
+    "name": "",
+    "team_id": "",
+    "updated": "",
+    "user_id": ""
+   },
+   "team": "",
+   "text": "",
+   "ts": "",
+   "type": "",
+   "user": ""
+  },
+  "ok": "",
+  "ts": ""
+ },
+ "set_approval_channel": {
+  "channels": [
+   ""
+  ],
+  "connector": "",
+  "ok": ""
+ },
+ "set_channel_purpose": {
+  "channel": {
+   "context_team_id": "",
+   "created": "",
+   "creator": "",
+   "id": "",
+   "is_archived": "",
+   "is_channel": "",
+   "is_ext_shared": "",
+   "is_general": "",
+   "is_group": "",
+   "is_im": "",
+   "is_member": "",
+   "is_mpim": "",
+   "is_org_shared": "",
+   "is_pending_ext_shared": "",
+   "is_private": "",
+   "is_shared": "",
+   "name": "",
+   "name_normalized": "",
+   "pending_shared": [],
+   "previous_names": [],
+   "purpose": {
+    "creator": "",
+    "last_set": "",
+    "value": ""
+   },
+   "topic": {
+    "creator": "",
+    "last_set": "",
+    "value": ""
+   },
+   "unlinked": "",
+   "updated": ""
+  },
+  "ok": ""
+ },
+ "set_channel_topic": {
+  "channel": {
+   "context_team_id": "",
+   "created": "",
+   "creator": "",
+   "id": "",
+   "is_archived": "",
+   "is_channel": "",
+   "is_ext_shared": "",
+   "is_general": "",
+   "is_group": "",
+   "is_im": "",
+   "is_member": "",
+   "is_mpim": "",
+   "is_org_shared": "",
+   "is_pending_ext_shared": "",
+   "is_private": "",
+   "is_shared": "",
+   "name": "",
+   "name_normalized": "",
+   "pending_shared": [],
+   "previous_names": [],
+   "purpose": {
+    "creator": "",
+    "last_set": "",
+    "value": ""
+   },
+   "topic": {
+    "creator": "",
+    "last_set": "",
+    "value": ""
+   },
+   "unlinked": "",
+   "updated": ""
+  },
+  "ok": ""
+ },
+ "unarchive_channel": {
+  "ok": ""
+ },
+ "unpin_message": {
+  "ok": ""
+ },
+ "update_message": {
+  "channel": "",
+  "message": {
+   "app_id": "",
+   "bot_id": "",
+   "bot_profile": {
+    "app_id": "",
+    "deleted": "",
+    "id": "",
+    "name": "",
+    "team_id": "",
+    "updated": "",
+    "user_id": ""
+   },
+   "edited": {
+    "ts": "",
+    "user": ""
+   },
+   "team": "",
+   "text": "",
+   "ts": "",
+   "type": "",
+   "user": ""
+  },
+  "ok": "",
+  "text": "",
+  "ts": ""
+ },
+ "update_users_in_user_group": {
+  "ok": "",
+  "usergroup": {
+   "auto_provision": "",
+   "auto_type": "",
+   "created_by": "",
+   "date_create": "",
+   "date_delete": "",
+   "date_update": "",
+   "deleted_by": "",
+   "description": "",
+   "handle": "",
+   "id": "",
+   "is_external": "",
+   "is_subteam": "",
+   "is_usergroup": "",
+   "name": "",
+   "prefs": {
+    "channels": [
+     ""
+    ],
+    "groups": []
+   },
+   "team_id": "",
+   "updated_by": "",
+   "users": [
+    ""
+   ]
+  }
+ },
+ "upload_file": {
+  "file": {
+   "id": "",
+   "title": ""
+  },
+  "files": [
+   {
+    "id": "",
+    "title": ""
+   }
+  ],
+  "ok": ""
+ }
+}

@@ -1,0 +1,2821 @@
+{
+  "name": "slack-v2",
+  "label": "Slack v2",
+  "version": "1.0.0",
+  "description": "Sends messages, runs incident channels, manages people, user groups and files in Slack. With the bot enabled, people answer playbook approvals and start playbooks from Slack, and the playbook learns who it was.",
+  "publisher": "Community",
+  "cs_approved": false,
+  "cs_compatible": true,
+  "category": "Communication",
+  "icon_small_name": "slack-v2_small.png",
+  "icon_large_name": "slack-v2_large.png",
+  "help_online": "https://docs.slack.dev/reference/methods",
+  "configuration": {
+    "fields": [
+      {
+        "name": "server_url",
+        "title": "Server URL",
+        "type": "text",
+        "required": true,
+        "editable": true,
+        "visible": true,
+        "description": "Leave it at https://slack.com. Change it only for a stand-in that answers like Slack, such as a mock server. Operations and the bot both use it.",
+        "tooltip": "Leave it at https://slack.com. Change it only for a stand-in that answers like Slack, such as a mock server. Operations and the bot both use it.",
+        "value": "https://slack.com"
+      },
+      {
+        "name": "slack_token",
+        "title": "Bot Token",
+        "type": "password",
+        "required": true,
+        "editable": true,
+        "visible": true,
+        "description": "Starts with xoxb-. In your Slack app: OAuth & Permissions, Bot User OAuth Token.",
+        "tooltip": "Starts with xoxb-. In your Slack app: OAuth & Permissions, Bot User OAuth Token."
+      },
+      {
+        "name": "verify_ssl",
+        "title": "Verify SSL",
+        "type": "checkbox",
+        "required": false,
+        "editable": true,
+        "visible": true,
+        "description": "Check the server's certificate. Applies to operations, files and the bot.",
+        "tooltip": "Check the server's certificate. Applies to operations, files and the bot.",
+        "value": true
+      },
+      {
+        "name": "enable_slack_bot",
+        "title": "Enable Slack Bot",
+        "type": "checkbox",
+        "required": false,
+        "editable": true,
+        "visible": true,
+        "description": "Receive answers to approvals, commands and shortcuts from Slack. FortiSOAR opens the connection, so Slack needs no way in.",
+        "tooltip": "Receive answers to approvals, commands and shortcuts from Slack. FortiSOAR opens the connection, so Slack needs no way in.",
+        "value": false,
+        "onchange": {
+          "true": [
+            {
+              "name": "app_token",
+              "title": "App Token",
+              "type": "password",
+              "required": true,
+              "editable": true,
+              "visible": true,
+              "description": "Starts with xapp-, with the scope connections:write. In your Slack app: Basic Information, App-Level Tokens.",
+              "tooltip": "Starts with xapp-, with the scope connections:write. In your Slack app: Basic Information, App-Level Tokens."
+            },
+            {
+              "name": "allowed_users",
+              "title": "Allowed Users",
+              "type": "text",
+              "required": false,
+              "editable": true,
+              "visible": true,
+              "description": "(Optional) Who may answer forms and run commands: email addresses, user IDs or user group IDs, separated by commas. Empty: everyone in the workspace.",
+              "tooltip": "(Optional) Who may answer forms and run commands: email addresses, user IDs or user group IDs, separated by commas. Empty: everyone in the workspace."
+            }
+          ],
+          "false": []
+        }
+      }
+    ]
+  },
+  "operations": [
+    {
+      "operation": "send_message",
+      "title": "Send Message",
+      "description": "Sends a message to a channel or a person, as text, blocks or both.",
+      "category": "miscellaneous",
+      "annotation": "send_message",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a channel, or enter a name, an ID or an email address. Leave empty when Email ID is given.",
+          "tooltip": "Pick a channel, or enter a name, an ID or an email address. Leave empty when Email ID is given.",
+          "apiOperation": "get_channel_options",
+          "placeholder": "#soc-alerts"
+        },
+        {
+          "name": "email_id",
+          "title": "Email ID",
+          "type": "email",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Writes to this person directly, instead of to the channel.",
+          "tooltip": "(Optional) Writes to this person directly, instead of to the channel."
+        },
+        {
+          "name": "message",
+          "title": "Message",
+          "type": "textarea",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The text, in Slack markup: *bold*, _italic_, `code`, <https://example.com|link>. With blocks it is what the notification shows.",
+          "tooltip": "The text, in Slack markup: *bold*, _italic_, `code`, <https://example.com|link>. With blocks it is what the notification shows."
+        },
+        {
+          "name": "blocks",
+          "title": "Blocks",
+          "type": "textarea",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Block Kit JSON: a list of blocks, or what the Block Kit Builder copies.",
+          "tooltip": "(Optional) Block Kit JSON: a list of blocks, or what the Block Kit Builder copies."
+        },
+        {
+          "name": "attachments",
+          "title": "Attachments",
+          "type": "textarea",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Legacy message attachments, as a JSON list.",
+          "tooltip": "(Optional) Legacy message attachments, as a JSON list."
+        },
+        {
+          "name": "thread_ts",
+          "title": "Thread Timestamp",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "To answer in a thread: the timestamp of its first message.",
+          "tooltip": "To answer in a thread: the timestamp of its first message."
+        },
+        {
+          "name": "reply_broadcast",
+          "title": "Also Send to Channel",
+          "type": "checkbox",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Show an answer in a thread in the channel as well.",
+          "tooltip": "Show an answer in a thread in the channel as well.",
+          "value": false
+        }
+      ],
+      "output_schema": {
+        "channel": "",
+        "message": {
+          "app_id": "",
+          "bot_id": "",
+          "bot_profile": {
+            "app_id": "",
+            "deleted": "",
+            "id": "",
+            "name": "",
+            "team_id": "",
+            "updated": "",
+            "user_id": ""
+          },
+          "team": "",
+          "text": "",
+          "ts": "",
+          "type": "",
+          "user": ""
+        },
+        "ok": "",
+        "ts": ""
+      }
+    },
+    {
+      "operation": "send_input",
+      "title": "Send Manual Input/Approval Form to Slack",
+      "description": "Posts a playbook's manual input as a Slack form. FortiSOAR calls this itself when a Manual Input step uses the Slack channel. The bot must be enabled to receive the answer.",
+      "category": "miscellaneous",
+      "annotation": "send_input",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "input",
+          "title": "Input",
+          "type": "json",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The manual input, as FortiSOAR hands it over.",
+          "tooltip": "The manual input, as FortiSOAR hands it over."
+        },
+        {
+          "name": "confirm_inputs",
+          "title": "Confirm Inputs",
+          "type": "checkbox",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Ask \"Are you sure?\" before an answer is sent.",
+          "tooltip": "Ask \"Are you sure?\" before an answer is sent.",
+          "value": false
+        }
+      ],
+      "output_schema": {
+        "messages": [
+          {
+            "channel": "",
+            "ts": ""
+          }
+        ],
+        "ok": ""
+      }
+    },
+    {
+      "operation": "send_ephemeral_message",
+      "title": "Send Message Only One Person Sees",
+      "description": "Posts a message in a channel that only one of its members sees.",
+      "category": "miscellaneous",
+      "annotation": "send_ephemeral_message",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a channel, or enter its name or ID.",
+          "tooltip": "Pick a channel, or enter its name or ID.",
+          "apiOperation": "get_channel_options",
+          "placeholder": "#soc-alerts"
+        },
+        {
+          "name": "user",
+          "title": "User",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a person, or enter an email address or user ID.",
+          "tooltip": "Pick a person, or enter an email address or user ID.",
+          "apiOperation": "get_user_options",
+          "placeholder": "j.doe@example.com"
+        },
+        {
+          "name": "message",
+          "title": "Message",
+          "type": "textarea",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The text, in Slack markup: *bold*, _italic_, `code`, <https://example.com|link>. With blocks it is what the notification shows.",
+          "tooltip": "The text, in Slack markup: *bold*, _italic_, `code`, <https://example.com|link>. With blocks it is what the notification shows."
+        },
+        {
+          "name": "blocks",
+          "title": "Blocks",
+          "type": "textarea",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Block Kit JSON: a list of blocks, or what the Block Kit Builder copies.",
+          "tooltip": "(Optional) Block Kit JSON: a list of blocks, or what the Block Kit Builder copies."
+        },
+        {
+          "name": "thread_ts",
+          "title": "Thread Timestamp",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "To answer in a thread: the timestamp of its first message.",
+          "tooltip": "To answer in a thread: the timestamp of its first message."
+        }
+      ],
+      "output_schema": {
+        "message_ts": "",
+        "ok": ""
+      }
+    },
+    {
+      "operation": "update_message",
+      "title": "Update Message",
+      "description": "Replaces the text or blocks of a message the app has sent.",
+      "category": "miscellaneous",
+      "annotation": "update_message",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a channel, or enter its name or ID.",
+          "tooltip": "Pick a channel, or enter its name or ID.",
+          "apiOperation": "get_channel_options",
+          "placeholder": "#soc-alerts"
+        },
+        {
+          "name": "timestamp",
+          "title": "Message Timestamp",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Timestamp of the message, the \"ts\" that Send Message returns, for example 1712345678.000100.",
+          "tooltip": "Timestamp of the message, the \"ts\" that Send Message returns, for example 1712345678.000100."
+        },
+        {
+          "name": "message",
+          "title": "Message",
+          "type": "textarea",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The text, in Slack markup: *bold*, _italic_, `code`, <https://example.com|link>. With blocks it is what the notification shows.",
+          "tooltip": "The text, in Slack markup: *bold*, _italic_, `code`, <https://example.com|link>. With blocks it is what the notification shows."
+        },
+        {
+          "name": "blocks",
+          "title": "Blocks",
+          "type": "textarea",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Block Kit JSON: a list of blocks, or what the Block Kit Builder copies.",
+          "tooltip": "(Optional) Block Kit JSON: a list of blocks, or what the Block Kit Builder copies."
+        }
+      ],
+      "output_schema": {
+        "channel": "",
+        "message": {
+          "app_id": "",
+          "bot_id": "",
+          "bot_profile": {
+            "app_id": "",
+            "deleted": "",
+            "id": "",
+            "name": "",
+            "team_id": "",
+            "updated": "",
+            "user_id": ""
+          },
+          "edited": {
+            "ts": "",
+            "user": ""
+          },
+          "team": "",
+          "text": "",
+          "ts": "",
+          "type": "",
+          "user": ""
+        },
+        "ok": "",
+        "text": "",
+        "ts": ""
+      }
+    },
+    {
+      "operation": "delete_message",
+      "title": "Delete Message",
+      "description": "Deletes a message the app has sent.",
+      "category": "miscellaneous",
+      "annotation": "delete_message",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a channel, or enter its name or ID.",
+          "tooltip": "Pick a channel, or enter its name or ID.",
+          "apiOperation": "get_channel_options",
+          "placeholder": "#soc-alerts"
+        },
+        {
+          "name": "timestamp",
+          "title": "Message Timestamp",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Timestamp of the message, the \"ts\" that Send Message returns, for example 1712345678.000100.",
+          "tooltip": "Timestamp of the message, the \"ts\" that Send Message returns, for example 1712345678.000100."
+        }
+      ],
+      "output_schema": {
+        "channel": "",
+        "ok": "",
+        "ts": ""
+      }
+    },
+    {
+      "operation": "get_message_link",
+      "title": "Get Message Link",
+      "description": "Returns the link that opens a message in Slack.",
+      "category": "investigation",
+      "annotation": "get_message_link",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a channel, or enter its name or ID.",
+          "tooltip": "Pick a channel, or enter its name or ID.",
+          "apiOperation": "get_channel_options",
+          "placeholder": "#soc-alerts"
+        },
+        {
+          "name": "timestamp",
+          "title": "Message Timestamp",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Timestamp of the message, the \"ts\" that Send Message returns, for example 1712345678.000100.",
+          "tooltip": "Timestamp of the message, the \"ts\" that Send Message returns, for example 1712345678.000100."
+        }
+      ],
+      "output_schema": {
+        "channel": "",
+        "ok": "",
+        "permalink": ""
+      }
+    },
+    {
+      "operation": "get_message_history",
+      "title": "Get Message History",
+      "description": "Returns the messages of a channel, newest first.",
+      "category": "investigation",
+      "annotation": "get_message_history",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a channel, or enter its name or ID.",
+          "tooltip": "Pick a channel, or enter its name or ID.",
+          "apiOperation": "get_channel_options",
+          "placeholder": "#soc-alerts"
+        },
+        {
+          "name": "oldest",
+          "title": "Oldest",
+          "type": "datetime",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only messages after this time.",
+          "tooltip": "(Optional) Only messages after this time."
+        },
+        {
+          "name": "latest",
+          "title": "Latest",
+          "type": "datetime",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only messages before this time.",
+          "tooltip": "(Optional) Only messages before this time."
+        },
+        {
+          "name": "inclusive",
+          "title": "Inclusive",
+          "type": "checkbox",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Include messages with exactly the Oldest or Latest time.",
+          "tooltip": "Include messages with exactly the Oldest or Latest time.",
+          "value": false
+        },
+        {
+          "name": "limit",
+          "title": "Limit",
+          "type": "integer",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) How many to return. Pages are fetched for you. Empty: 100.",
+          "tooltip": "(Optional) How many to return. Pages are fetched for you. Empty: 100."
+        },
+        {
+          "name": "cursor",
+          "title": "Cursor",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) next_cursor of an earlier answer, to go on where it stopped.",
+          "tooltip": "(Optional) next_cursor of an earlier answer, to go on where it stopped."
+        }
+      ],
+      "output_schema": {
+        "channel_actions_count": "",
+        "channel_actions_ts": "",
+        "has_more": "",
+        "messages": [
+          {
+            "app_id": "",
+            "bot_id": "",
+            "bot_profile": {
+              "app_id": "",
+              "deleted": "",
+              "id": "",
+              "name": "",
+              "team_id": "",
+              "updated": "",
+              "user_id": ""
+            },
+            "edited": {
+              "ts": "",
+              "user": ""
+            },
+            "is_locked": "",
+            "latest_reply": "",
+            "reply_count": "",
+            "reply_users": [
+              ""
+            ],
+            "reply_users_count": "",
+            "subscribed": "",
+            "team": "",
+            "text": "",
+            "thread_ts": "",
+            "ts": "",
+            "type": "",
+            "user": ""
+          }
+        ],
+        "ok": "",
+        "pin_count": "",
+        "response_metadata": {
+          "next_cursor": ""
+        }
+      }
+    },
+    {
+      "operation": "get_conversations_replies",
+      "title": "Get Conversations Replies",
+      "description": "Returns a thread: its first message and the answers.",
+      "category": "investigation",
+      "annotation": "get_conversations_replies",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a channel, or enter its name or ID.",
+          "tooltip": "Pick a channel, or enter its name or ID.",
+          "apiOperation": "get_channel_options",
+          "placeholder": "#soc-alerts"
+        },
+        {
+          "name": "ts",
+          "title": "Thread Timestamp",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Timestamp of the first message of the thread.",
+          "tooltip": "Timestamp of the first message of the thread."
+        },
+        {
+          "name": "oldest",
+          "title": "Oldest",
+          "type": "datetime",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only messages after this time.",
+          "tooltip": "(Optional) Only messages after this time."
+        },
+        {
+          "name": "latest",
+          "title": "Latest",
+          "type": "datetime",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only messages before this time.",
+          "tooltip": "(Optional) Only messages before this time."
+        },
+        {
+          "name": "inclusive",
+          "title": "Inclusive",
+          "type": "checkbox",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Include messages with exactly the Oldest or Latest time.",
+          "tooltip": "Include messages with exactly the Oldest or Latest time.",
+          "value": false
+        },
+        {
+          "name": "include_all_metadata",
+          "title": "Include Metadata",
+          "type": "checkbox",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Return the metadata apps attached to messages.",
+          "tooltip": "Return the metadata apps attached to messages.",
+          "value": false
+        },
+        {
+          "name": "limit",
+          "title": "Limit",
+          "type": "integer",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) How many to return. Pages are fetched for you. Empty: 100.",
+          "tooltip": "(Optional) How many to return. Pages are fetched for you. Empty: 100."
+        },
+        {
+          "name": "cursor",
+          "title": "Cursor",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) next_cursor of an earlier answer, to go on where it stopped.",
+          "tooltip": "(Optional) next_cursor of an earlier answer, to go on where it stopped."
+        }
+      ],
+      "output_schema": {
+        "has_more": "",
+        "messages": [
+          {
+            "app_id": "",
+            "bot_id": "",
+            "bot_profile": {
+              "app_id": "",
+              "deleted": "",
+              "id": "",
+              "name": "",
+              "team_id": "",
+              "updated": "",
+              "user_id": ""
+            },
+            "is_locked": "",
+            "latest_reply": "",
+            "parent_user_id": "",
+            "reply_count": "",
+            "reply_users": [
+              ""
+            ],
+            "reply_users_count": "",
+            "subscribed": "",
+            "team": "",
+            "text": "",
+            "thread_ts": "",
+            "ts": "",
+            "type": "",
+            "user": ""
+          }
+        ],
+        "ok": "",
+        "response_metadata": {
+          "next_cursor": ""
+        }
+      }
+    },
+    {
+      "operation": "add_reactions",
+      "title": "Add Reactions",
+      "description": "Puts an emoji on a message.",
+      "category": "miscellaneous",
+      "annotation": "add_reactions",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a channel, or enter its name or ID.",
+          "tooltip": "Pick a channel, or enter its name or ID.",
+          "apiOperation": "get_channel_options",
+          "placeholder": "#soc-alerts"
+        },
+        {
+          "name": "timestamp",
+          "title": "Message Timestamp",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Timestamp of the message, the \"ts\" that Send Message returns, for example 1712345678.000100.",
+          "tooltip": "Timestamp of the message, the \"ts\" that Send Message returns, for example 1712345678.000100."
+        },
+        {
+          "name": "name",
+          "title": "Emoji",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Name of the emoji, for example white_check_mark.",
+          "tooltip": "Name of the emoji, for example white_check_mark."
+        }
+      ],
+      "output_schema": {
+        "ok": ""
+      }
+    },
+    {
+      "operation": "remove_reaction",
+      "title": "Remove Reaction",
+      "description": "Takes back an emoji the app has put on a message.",
+      "category": "miscellaneous",
+      "annotation": "remove_reaction",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a channel, or enter its name or ID.",
+          "tooltip": "Pick a channel, or enter its name or ID.",
+          "apiOperation": "get_channel_options",
+          "placeholder": "#soc-alerts"
+        },
+        {
+          "name": "timestamp",
+          "title": "Message Timestamp",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Timestamp of the message, the \"ts\" that Send Message returns, for example 1712345678.000100.",
+          "tooltip": "Timestamp of the message, the \"ts\" that Send Message returns, for example 1712345678.000100."
+        },
+        {
+          "name": "name",
+          "title": "Emoji",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Name of the emoji, for example white_check_mark.",
+          "tooltip": "Name of the emoji, for example white_check_mark."
+        }
+      ],
+      "output_schema": {
+        "ok": ""
+      }
+    },
+    {
+      "operation": "pin_message",
+      "title": "Pin Message",
+      "description": "Pins a message to its channel.",
+      "category": "miscellaneous",
+      "annotation": "pin_message",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a channel, or enter its name or ID.",
+          "tooltip": "Pick a channel, or enter its name or ID.",
+          "apiOperation": "get_channel_options",
+          "placeholder": "#soc-alerts"
+        },
+        {
+          "name": "timestamp",
+          "title": "Message Timestamp",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Timestamp of the message, the \"ts\" that Send Message returns, for example 1712345678.000100.",
+          "tooltip": "Timestamp of the message, the \"ts\" that Send Message returns, for example 1712345678.000100."
+        }
+      ],
+      "output_schema": {
+        "ok": ""
+      }
+    },
+    {
+      "operation": "unpin_message",
+      "title": "Unpin Message",
+      "description": "Removes a pinned message from the pins of its channel.",
+      "category": "miscellaneous",
+      "annotation": "unpin_message",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a channel, or enter its name or ID.",
+          "tooltip": "Pick a channel, or enter its name or ID.",
+          "apiOperation": "get_channel_options",
+          "placeholder": "#soc-alerts"
+        },
+        {
+          "name": "timestamp",
+          "title": "Message Timestamp",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Timestamp of the message, the \"ts\" that Send Message returns, for example 1712345678.000100.",
+          "tooltip": "Timestamp of the message, the \"ts\" that Send Message returns, for example 1712345678.000100."
+        }
+      ],
+      "output_schema": {
+        "ok": ""
+      }
+    },
+    {
+      "operation": "get_pinned_items",
+      "title": "Get Pinned Items",
+      "description": "Returns what is pinned to a channel.",
+      "category": "investigation",
+      "annotation": "get_pinned_items",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a channel, or enter its name or ID.",
+          "tooltip": "Pick a channel, or enter its name or ID.",
+          "apiOperation": "get_channel_options",
+          "placeholder": "#soc-alerts"
+        }
+      ],
+      "output_schema": {
+        "items": [
+          {
+            "channel": "",
+            "created": "",
+            "created_by": "",
+            "message": {
+              "app_id": "",
+              "bot_id": "",
+              "bot_profile": {
+                "app_id": "",
+                "deleted": "",
+                "id": "",
+                "name": "",
+                "team_id": "",
+                "updated": "",
+                "user_id": ""
+              },
+              "edited": {
+                "ts": "",
+                "user": ""
+              },
+              "pinned_to": [
+                ""
+              ],
+              "reactions": [
+                {
+                  "count": "",
+                  "name": "",
+                  "users": [
+                    ""
+                  ]
+                }
+              ],
+              "team": "",
+              "text": "",
+              "ts": "",
+              "type": "",
+              "user": ""
+            },
+            "type": ""
+          }
+        ],
+        "ok": ""
+      }
+    },
+    {
+      "operation": "get_emojis",
+      "title": "Get Emojis",
+      "description": "Returns the custom emoji of the workspace.",
+      "category": "investigation",
+      "annotation": "get_emojis",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "include_categories",
+          "title": "Include Categories",
+          "type": "checkbox",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Add the standard emoji by category.",
+          "tooltip": "Add the standard emoji by category.",
+          "value": false
+        }
+      ],
+      "output_schema": {
+        "cache_ts": "",
+        "emoji": {
+          "fortisoar": "",
+          "shipit": ""
+        },
+        "ok": ""
+      }
+    },
+    {
+      "operation": "create_channel",
+      "title": "Create Channel",
+      "description": "Creates a public or private channel.",
+      "category": "miscellaneous",
+      "annotation": "create_channel",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "name",
+          "title": "Name",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Lowercase letters, digits, hyphens and underscores, 80 at most.",
+          "tooltip": "Lowercase letters, digits, hyphens and underscores, 80 at most.",
+          "placeholder": "incident-1041"
+        },
+        {
+          "name": "is_private",
+          "title": "Private",
+          "type": "checkbox",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Only invited people see the channel.",
+          "tooltip": "Only invited people see the channel.",
+          "value": false
+        }
+      ],
+      "output_schema": {
+        "channel": {
+          "context_team_id": "",
+          "created": "",
+          "creator": "",
+          "id": "",
+          "is_archived": "",
+          "is_channel": "",
+          "is_ext_shared": "",
+          "is_general": "",
+          "is_group": "",
+          "is_im": "",
+          "is_member": "",
+          "is_mpim": "",
+          "is_org_shared": "",
+          "is_pending_ext_shared": "",
+          "is_private": "",
+          "is_shared": "",
+          "name": "",
+          "name_normalized": "",
+          "pending_shared": [],
+          "previous_names": [],
+          "purpose": {
+            "creator": "",
+            "last_set": "",
+            "value": ""
+          },
+          "topic": {
+            "creator": "",
+            "last_set": "",
+            "value": ""
+          },
+          "unlinked": "",
+          "updated": ""
+        },
+        "ok": ""
+      }
+    },
+    {
+      "operation": "create_multi_person_direct_message",
+      "title": "Create Multi Person Direct Message",
+      "description": "Opens a direct message with one or more people, or an existing one by its ID.",
+      "category": "miscellaneous",
+      "annotation": "create_multi_person_direct_message",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "create_by",
+          "title": "Create By",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "What you have: the people, or the ID of the conversation.",
+          "tooltip": "What you have: the people, or the ID of the conversation.",
+          "options": [
+            "User Emails",
+            "Channels"
+          ],
+          "value": "User Emails",
+          "onchange": {
+            "User Emails": [
+              {
+                "name": "user_mail_list",
+                "title": "Users",
+                "type": "text",
+                "required": true,
+                "editable": true,
+                "visible": true,
+                "description": "Email addresses or user IDs, separated by commas.",
+                "tooltip": "Email addresses or user IDs, separated by commas.",
+                "placeholder": "j.doe@example.com, U012ABCDEF"
+              }
+            ],
+            "Channels": [
+              {
+                "name": "channel",
+                "title": "Channel",
+                "type": "text",
+                "required": true,
+                "editable": true,
+                "visible": true,
+                "description": "ID of the direct message to open again.",
+                "tooltip": "ID of the direct message to open again."
+              }
+            ]
+          }
+        }
+      ],
+      "output_schema": {
+        "already_open": "",
+        "channel": {
+          "context_team_id": "",
+          "created": "",
+          "creator": "",
+          "id": "",
+          "is_archived": "",
+          "is_channel": "",
+          "is_ext_shared": "",
+          "is_general": "",
+          "is_group": "",
+          "is_im": "",
+          "is_member": "",
+          "is_mpim": "",
+          "is_org_shared": "",
+          "is_pending_ext_shared": "",
+          "is_private": "",
+          "is_shared": "",
+          "name": "",
+          "name_normalized": "",
+          "pending_shared": [],
+          "previous_names": [],
+          "purpose": {
+            "creator": "",
+            "last_set": "",
+            "value": ""
+          },
+          "topic": {
+            "creator": "",
+            "last_set": "",
+            "value": ""
+          },
+          "unlinked": "",
+          "updated": ""
+        },
+        "no_op": "",
+        "ok": ""
+      }
+    },
+    {
+      "operation": "list_channels",
+      "title": "Get Channels List",
+      "description": "Returns the channels the app can see.",
+      "category": "investigation",
+      "annotation": "list_channels",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "types",
+          "title": "Types",
+          "type": "multiselect",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Kinds of conversations. Empty: public channels.",
+          "tooltip": "(Optional) Kinds of conversations. Empty: public channels.",
+          "options": [
+            "Public Channel",
+            "Private Channel",
+            "Group messaging",
+            "Direct Messages"
+          ]
+        },
+        {
+          "name": "exclude_archived",
+          "title": "Exclude Archived",
+          "type": "checkbox",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Leave out archived channels.",
+          "tooltip": "Leave out archived channels.",
+          "value": false
+        },
+        {
+          "name": "limit",
+          "title": "Limit",
+          "type": "integer",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) How many to return. Pages are fetched for you. Empty: all.",
+          "tooltip": "(Optional) How many to return. Pages are fetched for you. Empty: all."
+        },
+        {
+          "name": "cursor",
+          "title": "Cursor",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) next_cursor of an earlier answer, to go on where it stopped.",
+          "tooltip": "(Optional) next_cursor of an earlier answer, to go on where it stopped."
+        }
+      ],
+      "output_schema": {
+        "channels": [
+          {
+            "context_team_id": "",
+            "created": "",
+            "creator": "",
+            "id": "",
+            "is_archived": "",
+            "is_channel": "",
+            "is_ext_shared": "",
+            "is_general": "",
+            "is_group": "",
+            "is_im": "",
+            "is_member": "",
+            "is_mpim": "",
+            "is_org_shared": "",
+            "is_pending_ext_shared": "",
+            "is_private": "",
+            "is_shared": "",
+            "name": "",
+            "name_normalized": "",
+            "num_members": "",
+            "pending_shared": [],
+            "previous_names": [],
+            "purpose": {
+              "creator": "",
+              "last_set": "",
+              "value": ""
+            },
+            "topic": {
+              "creator": "",
+              "last_set": "",
+              "value": ""
+            },
+            "unlinked": "",
+            "updated": ""
+          }
+        ],
+        "ok": "",
+        "response_metadata": {
+          "next_cursor": ""
+        }
+      }
+    },
+    {
+      "operation": "search_channel",
+      "title": "Search Channel",
+      "description": "Finds channels by name.",
+      "category": "investigation",
+      "annotation": "search_channel",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "search_name",
+          "title": "Name",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The name, or a part of it.",
+          "tooltip": "The name, or a part of it."
+        },
+        {
+          "name": "search_type",
+          "title": "Search Type",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "How the name must match.",
+          "tooltip": "How the name must match.",
+          "options": [
+            "Exact",
+            "Contains",
+            "Starts With",
+            "Ends With"
+          ],
+          "value": "Exact"
+        }
+      ],
+      "output_schema": {
+        "channels": [
+          {
+            "context_team_id": "",
+            "created": "",
+            "creator": "",
+            "id": "",
+            "is_archived": "",
+            "is_channel": "",
+            "is_ext_shared": "",
+            "is_general": "",
+            "is_group": "",
+            "is_im": "",
+            "is_member": "",
+            "is_mpim": "",
+            "is_org_shared": "",
+            "is_pending_ext_shared": "",
+            "is_private": "",
+            "is_shared": "",
+            "name": "",
+            "name_normalized": "",
+            "num_members": "",
+            "pending_shared": [],
+            "previous_names": [
+              ""
+            ],
+            "purpose": {
+              "creator": "",
+              "last_set": "",
+              "value": ""
+            },
+            "topic": {
+              "creator": "",
+              "last_set": "",
+              "value": ""
+            },
+            "unlinked": "",
+            "updated": ""
+          }
+        ],
+        "count": "",
+        "ok": ""
+      }
+    },
+    {
+      "operation": "get_channel_info",
+      "title": "Get Channel Information",
+      "description": "Returns the details of one channel.",
+      "category": "investigation",
+      "annotation": "get_channel_info",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a channel, or enter its name or ID.",
+          "tooltip": "Pick a channel, or enter its name or ID.",
+          "apiOperation": "get_channel_options",
+          "placeholder": "#soc-alerts"
+        },
+        {
+          "name": "include_locale",
+          "title": "Include Locale",
+          "type": "checkbox",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Add the language of the channel.",
+          "tooltip": "Add the language of the channel.",
+          "value": false
+        },
+        {
+          "name": "include_num_members",
+          "title": "Include Member Count",
+          "type": "checkbox",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Add the number of members.",
+          "tooltip": "Add the number of members.",
+          "value": false
+        }
+      ],
+      "output_schema": {
+        "channel": {
+          "context_team_id": "",
+          "created": "",
+          "creator": "",
+          "id": "",
+          "is_archived": "",
+          "is_channel": "",
+          "is_ext_shared": "",
+          "is_general": "",
+          "is_group": "",
+          "is_im": "",
+          "is_member": "",
+          "is_mpim": "",
+          "is_org_shared": "",
+          "is_pending_ext_shared": "",
+          "is_private": "",
+          "is_shared": "",
+          "name": "",
+          "name_normalized": "",
+          "num_members": "",
+          "pending_shared": [],
+          "previous_names": [],
+          "purpose": {
+            "creator": "",
+            "last_set": "",
+            "value": ""
+          },
+          "topic": {
+            "creator": "",
+            "last_set": "",
+            "value": ""
+          },
+          "unlinked": "",
+          "updated": ""
+        },
+        "ok": ""
+      }
+    },
+    {
+      "operation": "get_channel_members",
+      "title": "Get Channel Members",
+      "description": "Returns the user IDs of the members of a channel.",
+      "category": "investigation",
+      "annotation": "get_channel_members",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a channel, or enter its name or ID.",
+          "tooltip": "Pick a channel, or enter its name or ID.",
+          "apiOperation": "get_channel_options",
+          "placeholder": "#soc-alerts"
+        },
+        {
+          "name": "limit",
+          "title": "Limit",
+          "type": "integer",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) How many to return. Pages are fetched for you. Empty: all.",
+          "tooltip": "(Optional) How many to return. Pages are fetched for you. Empty: all."
+        },
+        {
+          "name": "cursor",
+          "title": "Cursor",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) next_cursor of an earlier answer, to go on where it stopped.",
+          "tooltip": "(Optional) next_cursor of an earlier answer, to go on where it stopped."
+        }
+      ],
+      "output_schema": {
+        "members": [
+          ""
+        ],
+        "ok": "",
+        "response_metadata": {
+          "next_cursor": ""
+        }
+      }
+    },
+    {
+      "operation": "rename_channel",
+      "title": "Rename Channel",
+      "description": "Renames a channel the app has created.",
+      "category": "miscellaneous",
+      "annotation": "rename_channel",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a channel, or enter its name or ID.",
+          "tooltip": "Pick a channel, or enter its name or ID.",
+          "apiOperation": "get_channel_options",
+          "placeholder": "#soc-alerts"
+        },
+        {
+          "name": "name",
+          "title": "New Name",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Lowercase letters, digits, hyphens and underscores, 80 at most.",
+          "tooltip": "Lowercase letters, digits, hyphens and underscores, 80 at most."
+        }
+      ],
+      "output_schema": {
+        "channel": {
+          "context_team_id": "",
+          "created": "",
+          "creator": "",
+          "id": "",
+          "is_archived": "",
+          "is_channel": "",
+          "is_ext_shared": "",
+          "is_general": "",
+          "is_group": "",
+          "is_im": "",
+          "is_member": "",
+          "is_mpim": "",
+          "is_org_shared": "",
+          "is_pending_ext_shared": "",
+          "is_private": "",
+          "is_shared": "",
+          "name": "",
+          "name_normalized": "",
+          "pending_shared": [],
+          "previous_names": [
+            ""
+          ],
+          "purpose": {
+            "creator": "",
+            "last_set": "",
+            "value": ""
+          },
+          "topic": {
+            "creator": "",
+            "last_set": "",
+            "value": ""
+          },
+          "unlinked": "",
+          "updated": ""
+        },
+        "ok": ""
+      }
+    },
+    {
+      "operation": "set_channel_topic",
+      "title": "Set Channel Topic",
+      "description": "Sets the topic shown at the top of a channel.",
+      "category": "miscellaneous",
+      "annotation": "set_channel_topic",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a channel, or enter its name or ID.",
+          "tooltip": "Pick a channel, or enter its name or ID.",
+          "apiOperation": "get_channel_options",
+          "placeholder": "#soc-alerts"
+        },
+        {
+          "name": "topic",
+          "title": "Topic",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "The topic, 250 characters at most. Empty clears it.",
+          "tooltip": "The topic, 250 characters at most. Empty clears it."
+        }
+      ],
+      "output_schema": {
+        "channel": {
+          "context_team_id": "",
+          "created": "",
+          "creator": "",
+          "id": "",
+          "is_archived": "",
+          "is_channel": "",
+          "is_ext_shared": "",
+          "is_general": "",
+          "is_group": "",
+          "is_im": "",
+          "is_member": "",
+          "is_mpim": "",
+          "is_org_shared": "",
+          "is_pending_ext_shared": "",
+          "is_private": "",
+          "is_shared": "",
+          "name": "",
+          "name_normalized": "",
+          "pending_shared": [],
+          "previous_names": [],
+          "purpose": {
+            "creator": "",
+            "last_set": "",
+            "value": ""
+          },
+          "topic": {
+            "creator": "",
+            "last_set": "",
+            "value": ""
+          },
+          "unlinked": "",
+          "updated": ""
+        },
+        "ok": ""
+      }
+    },
+    {
+      "operation": "set_channel_purpose",
+      "title": "Set Channel Description",
+      "description": "Sets the description of a channel.",
+      "category": "miscellaneous",
+      "annotation": "set_channel_purpose",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a channel, or enter its name or ID.",
+          "tooltip": "Pick a channel, or enter its name or ID.",
+          "apiOperation": "get_channel_options",
+          "placeholder": "#soc-alerts"
+        },
+        {
+          "name": "purpose",
+          "title": "Description",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "The description, 250 characters at most. Empty clears it.",
+          "tooltip": "The description, 250 characters at most. Empty clears it."
+        }
+      ],
+      "output_schema": {
+        "channel": {
+          "context_team_id": "",
+          "created": "",
+          "creator": "",
+          "id": "",
+          "is_archived": "",
+          "is_channel": "",
+          "is_ext_shared": "",
+          "is_general": "",
+          "is_group": "",
+          "is_im": "",
+          "is_member": "",
+          "is_mpim": "",
+          "is_org_shared": "",
+          "is_pending_ext_shared": "",
+          "is_private": "",
+          "is_shared": "",
+          "name": "",
+          "name_normalized": "",
+          "pending_shared": [],
+          "previous_names": [],
+          "purpose": {
+            "creator": "",
+            "last_set": "",
+            "value": ""
+          },
+          "topic": {
+            "creator": "",
+            "last_set": "",
+            "value": ""
+          },
+          "unlinked": "",
+          "updated": ""
+        },
+        "ok": ""
+      }
+    },
+    {
+      "operation": "invite_user_to_channel",
+      "title": "Invite Users To Channel",
+      "description": "Adds people to a channel the app is in.",
+      "category": "miscellaneous",
+      "annotation": "invite_user_to_channel",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a channel, or enter its name or ID.",
+          "tooltip": "Pick a channel, or enter its name or ID.",
+          "apiOperation": "get_channel_options",
+          "placeholder": "#soc-alerts"
+        },
+        {
+          "name": "users",
+          "title": "Users",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Email addresses or user IDs, separated by commas.",
+          "tooltip": "Email addresses or user IDs, separated by commas.",
+          "placeholder": "j.doe@example.com, U012ABCDEF"
+        }
+      ],
+      "output_schema": {
+        "channel": {
+          "context_team_id": "",
+          "created": "",
+          "creator": "",
+          "id": "",
+          "is_archived": "",
+          "is_channel": "",
+          "is_ext_shared": "",
+          "is_general": "",
+          "is_group": "",
+          "is_im": "",
+          "is_member": "",
+          "is_mpim": "",
+          "is_org_shared": "",
+          "is_pending_ext_shared": "",
+          "is_private": "",
+          "is_shared": "",
+          "name": "",
+          "name_normalized": "",
+          "pending_shared": [],
+          "previous_names": [],
+          "purpose": {
+            "creator": "",
+            "last_set": "",
+            "value": ""
+          },
+          "topic": {
+            "creator": "",
+            "last_set": "",
+            "value": ""
+          },
+          "unlinked": "",
+          "updated": ""
+        },
+        "ok": ""
+      }
+    },
+    {
+      "operation": "remove_user_from_channel",
+      "title": "Remove User From Channel",
+      "description": "Removes a person from a channel.",
+      "category": "containment",
+      "annotation": "remove_user_from_channel",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a channel, or enter its name or ID.",
+          "tooltip": "Pick a channel, or enter its name or ID.",
+          "apiOperation": "get_channel_options",
+          "placeholder": "#soc-alerts"
+        },
+        {
+          "name": "user",
+          "title": "User",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a person, or enter an email address or user ID.",
+          "tooltip": "Pick a person, or enter an email address or user ID.",
+          "apiOperation": "get_user_options",
+          "placeholder": "j.doe@example.com"
+        }
+      ],
+      "output_schema": {
+        "ok": ""
+      }
+    },
+    {
+      "operation": "join_channel",
+      "title": "Join Channel",
+      "description": "Lets the app join a public channel, so it can read it. A private channel needs an invitation.",
+      "category": "miscellaneous",
+      "annotation": "join_channel",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a channel, or enter its name or ID.",
+          "tooltip": "Pick a channel, or enter its name or ID.",
+          "apiOperation": "get_channel_options",
+          "placeholder": "#soc-alerts"
+        }
+      ],
+      "output_schema": {
+        "channel": {
+          "context_team_id": "",
+          "created": "",
+          "creator": "",
+          "id": "",
+          "is_archived": "",
+          "is_channel": "",
+          "is_ext_shared": "",
+          "is_general": "",
+          "is_group": "",
+          "is_im": "",
+          "is_member": "",
+          "is_mpim": "",
+          "is_org_shared": "",
+          "is_pending_ext_shared": "",
+          "is_private": "",
+          "is_shared": "",
+          "name": "",
+          "name_normalized": "",
+          "pending_shared": [],
+          "previous_names": [
+            ""
+          ],
+          "purpose": {
+            "creator": "",
+            "last_set": "",
+            "value": ""
+          },
+          "topic": {
+            "creator": "",
+            "last_set": "",
+            "value": ""
+          },
+          "unlinked": "",
+          "updated": ""
+        },
+        "ok": ""
+      }
+    },
+    {
+      "operation": "leave_channel",
+      "title": "Leave Channel",
+      "description": "Lets the app leave a channel.",
+      "category": "miscellaneous",
+      "annotation": "leave_channel",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a channel, or enter its name or ID.",
+          "tooltip": "Pick a channel, or enter its name or ID.",
+          "apiOperation": "get_channel_options",
+          "placeholder": "#soc-alerts"
+        }
+      ],
+      "output_schema": {
+        "ok": ""
+      }
+    },
+    {
+      "operation": "archive_channel",
+      "title": "Archive Channel",
+      "description": "Archives a channel, for example when its incident is closed. Its messages stay readable.",
+      "category": "miscellaneous",
+      "annotation": "archive_channel",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a channel, or enter its name or ID.",
+          "tooltip": "Pick a channel, or enter its name or ID.",
+          "apiOperation": "get_channel_options",
+          "placeholder": "#soc-alerts"
+        }
+      ],
+      "output_schema": {
+        "ok": ""
+      }
+    },
+    {
+      "operation": "unarchive_channel",
+      "title": "Unarchive Channel",
+      "description": "Opens an archived channel again. Slack allows this to a bot only while it is still a member.",
+      "category": "miscellaneous",
+      "annotation": "unarchive_channel",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Name or ID of the archived channel.",
+          "tooltip": "Name or ID of the archived channel."
+        }
+      ],
+      "output_schema": {
+        "ok": ""
+      }
+    },
+    {
+      "operation": "close_channel",
+      "title": "Close Channel",
+      "description": "Closes a direct message for the app. To close a channel for everybody, archive it.",
+      "category": "miscellaneous",
+      "annotation": "close_channel",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "ID of the direct message, or the person's email address.",
+          "tooltip": "ID of the direct message, or the person's email address."
+        }
+      ],
+      "output_schema": {
+        "ok": ""
+      }
+    },
+    {
+      "operation": "list_users",
+      "title": "Get User List",
+      "description": "Returns the people and apps of the workspace.",
+      "category": "investigation",
+      "annotation": "list_users",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "limit",
+          "title": "Limit",
+          "type": "integer",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) How many to return. Pages are fetched for you. Empty: all.",
+          "tooltip": "(Optional) How many to return. Pages are fetched for you. Empty: all."
+        },
+        {
+          "name": "cursor",
+          "title": "Cursor",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) next_cursor of an earlier answer, to go on where it stopped.",
+          "tooltip": "(Optional) next_cursor of an earlier answer, to go on where it stopped."
+        }
+      ],
+      "output_schema": {
+        "cache_ts": "",
+        "members": [
+          {
+            "color": "",
+            "deleted": "",
+            "id": "",
+            "is_admin": "",
+            "is_app_user": "",
+            "is_bot": "",
+            "is_email_confirmed": "",
+            "is_owner": "",
+            "is_primary_owner": "",
+            "is_restricted": "",
+            "is_ultra_restricted": "",
+            "name": "",
+            "profile": {
+              "avatar_hash": "",
+              "display_name": "",
+              "display_name_normalized": "",
+              "email": "",
+              "first_name": "",
+              "image_192": "",
+              "image_24": "",
+              "image_48": "",
+              "last_name": "",
+              "phone": "",
+              "real_name": "",
+              "real_name_normalized": "",
+              "skype": "",
+              "status_emoji": "",
+              "status_expiration": "",
+              "status_text": "",
+              "team": "",
+              "title": ""
+            },
+            "real_name": "",
+            "team_id": "",
+            "tz": "",
+            "tz_label": "",
+            "tz_offset": "",
+            "updated": "",
+            "who_can_share_contact_card": ""
+          }
+        ],
+        "ok": "",
+        "response_metadata": {
+          "next_cursor": ""
+        }
+      }
+    },
+    {
+      "operation": "get_user",
+      "title": "Get User Information",
+      "description": "Finds a person by email address, name or ID.",
+      "category": "investigation",
+      "annotation": "get_user",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "search_by",
+          "title": "Search By",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "What you know about the person.",
+          "tooltip": "What you know about the person.",
+          "options": [
+            "Email",
+            "Alias",
+            "Username",
+            "User ID"
+          ],
+          "value": "Email",
+          "onchange": {
+            "Email": [
+              {
+                "name": "value",
+                "title": "Value",
+                "type": "text",
+                "required": true,
+                "editable": true,
+                "visible": true,
+                "description": "The email address.",
+                "tooltip": "The email address."
+              }
+            ],
+            "User ID": [
+              {
+                "name": "value",
+                "title": "Value",
+                "type": "text",
+                "required": true,
+                "editable": true,
+                "visible": true,
+                "description": "The user ID, for example U012ABCDEF.",
+                "tooltip": "The user ID, for example U012ABCDEF."
+              },
+              {
+                "name": "include_locale",
+                "title": "Include Locale",
+                "type": "checkbox",
+                "required": false,
+                "editable": true,
+                "visible": true,
+                "description": "Add the person's language.",
+                "tooltip": "Add the person's language.",
+                "value": false
+              }
+            ],
+            "Alias": [
+              {
+                "name": "value",
+                "title": "Value",
+                "type": "text",
+                "required": true,
+                "editable": true,
+                "visible": true,
+                "description": "The display name or full name.",
+                "tooltip": "The display name or full name."
+              },
+              {
+                "name": "search_type",
+                "title": "Search Type",
+                "type": "select",
+                "required": true,
+                "editable": true,
+                "visible": true,
+                "description": "How the name must match.",
+                "tooltip": "How the name must match.",
+                "options": [
+                  "Exact",
+                  "Contains",
+                  "Starts With",
+                  "Ends With"
+                ],
+                "value": "Exact"
+              }
+            ],
+            "Username": [
+              {
+                "name": "value",
+                "title": "Value",
+                "type": "text",
+                "required": true,
+                "editable": true,
+                "visible": true,
+                "description": "The user name.",
+                "tooltip": "The user name."
+              },
+              {
+                "name": "search_type",
+                "title": "Search Type",
+                "type": "select",
+                "required": true,
+                "editable": true,
+                "visible": true,
+                "description": "How the name must match.",
+                "tooltip": "How the name must match.",
+                "options": [
+                  "Exact",
+                  "Contains",
+                  "Starts With",
+                  "Ends With"
+                ],
+                "value": "Exact"
+              }
+            ]
+          }
+        }
+      ],
+      "output_schema": {
+        "ok": "",
+        "user": {
+          "color": "",
+          "deleted": "",
+          "id": "",
+          "is_admin": "",
+          "is_app_user": "",
+          "is_bot": "",
+          "is_email_confirmed": "",
+          "is_owner": "",
+          "is_primary_owner": "",
+          "is_restricted": "",
+          "is_ultra_restricted": "",
+          "name": "",
+          "profile": {
+            "avatar_hash": "",
+            "display_name": "",
+            "display_name_normalized": "",
+            "email": "",
+            "first_name": "",
+            "image_192": "",
+            "image_24": "",
+            "image_48": "",
+            "last_name": "",
+            "phone": "",
+            "real_name": "",
+            "real_name_normalized": "",
+            "skype": "",
+            "status_emoji": "",
+            "status_expiration": "",
+            "status_text": "",
+            "team": "",
+            "title": ""
+          },
+          "real_name": "",
+          "team_id": "",
+          "tz": "",
+          "tz_label": "",
+          "tz_offset": "",
+          "updated": "",
+          "who_can_share_contact_card": ""
+        }
+      }
+    },
+    {
+      "operation": "create_group",
+      "title": "Create User Group",
+      "description": "Creates a user group. Needs a paid Slack plan.",
+      "category": "miscellaneous",
+      "annotation": "create_group",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "group_name",
+          "title": "Name",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Name of the user group.",
+          "tooltip": "Name of the user group."
+        },
+        {
+          "name": "description",
+          "title": "Description",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) What the group is for.",
+          "tooltip": "(Optional) What the group is for."
+        },
+        {
+          "name": "handle",
+          "title": "Handle",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) What people type after @ to mention it.",
+          "tooltip": "(Optional) What people type after @ to mention it."
+        },
+        {
+          "name": "channels",
+          "title": "Default Channels",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Names or IDs of channels its members join, separated by commas.",
+          "tooltip": "(Optional) Names or IDs of channels its members join, separated by commas."
+        },
+        {
+          "name": "include_count",
+          "title": "Include User Count",
+          "type": "checkbox",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Add the number of people in each user group.",
+          "tooltip": "Add the number of people in each user group.",
+          "value": false
+        },
+        {
+          "name": "team_id",
+          "title": "Workspace ID",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only for an app installed on an Enterprise organization.",
+          "tooltip": "(Optional) Only for an app installed on an Enterprise organization."
+        }
+      ],
+      "output_schema": {
+        "ok": "",
+        "usergroup": {
+          "auto_provision": "",
+          "auto_type": "",
+          "created_by": "",
+          "date_create": "",
+          "date_delete": "",
+          "date_update": "",
+          "deleted_by": "",
+          "description": "",
+          "handle": "",
+          "id": "",
+          "is_external": "",
+          "is_subteam": "",
+          "is_usergroup": "",
+          "name": "",
+          "prefs": {
+            "channels": [
+              ""
+            ],
+            "groups": []
+          },
+          "team_id": "",
+          "updated_by": "",
+          "user_count": "",
+          "users": []
+        }
+      }
+    },
+    {
+      "operation": "get_user_groups",
+      "title": "Get User Groups",
+      "description": "Returns the user groups of the workspace.",
+      "category": "investigation",
+      "annotation": "get_user_groups",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "include_count",
+          "title": "Include User Count",
+          "type": "checkbox",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Add the number of people in each user group.",
+          "tooltip": "Add the number of people in each user group.",
+          "value": false
+        },
+        {
+          "name": "include_disabled",
+          "title": "Include Disabled",
+          "type": "checkbox",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Add user groups that are switched off.",
+          "tooltip": "Add user groups that are switched off.",
+          "value": false
+        },
+        {
+          "name": "include_users",
+          "title": "Include Users",
+          "type": "checkbox",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Add the user IDs of the members.",
+          "tooltip": "Add the user IDs of the members.",
+          "value": false
+        },
+        {
+          "name": "team_id",
+          "title": "Workspace ID",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only for an app installed on an Enterprise organization.",
+          "tooltip": "(Optional) Only for an app installed on an Enterprise organization."
+        }
+      ],
+      "output_schema": {
+        "ok": "",
+        "usergroups": [
+          {
+            "auto_provision": "",
+            "auto_type": "",
+            "created_by": "",
+            "date_create": "",
+            "date_delete": "",
+            "date_update": "",
+            "deleted_by": "",
+            "description": "",
+            "handle": "",
+            "id": "",
+            "is_external": "",
+            "is_subteam": "",
+            "is_usergroup": "",
+            "name": "",
+            "prefs": {
+              "channels": [],
+              "groups": []
+            },
+            "team_id": "",
+            "updated_by": "",
+            "users": [
+              ""
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "operation": "get_users_from_group",
+      "title": "Get Users from User Group",
+      "description": "Returns the user IDs of the members of a user group.",
+      "category": "investigation",
+      "annotation": "get_users_from_group",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "usergroup",
+          "title": "User Group",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a user group, or enter its handle or ID.",
+          "tooltip": "Pick a user group, or enter its handle or ID.",
+          "apiOperation": "get_group_options",
+          "placeholder": "@soc-oncall"
+        },
+        {
+          "name": "include_disabled",
+          "title": "Include Disabled",
+          "type": "checkbox",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Accept a user group that is switched off.",
+          "tooltip": "Accept a user group that is switched off.",
+          "value": false
+        },
+        {
+          "name": "team_id",
+          "title": "Workspace ID",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only for an app installed on an Enterprise organization.",
+          "tooltip": "(Optional) Only for an app installed on an Enterprise organization."
+        }
+      ],
+      "output_schema": {
+        "ok": "",
+        "users": [
+          ""
+        ]
+      }
+    },
+    {
+      "operation": "update_users_in_user_group",
+      "title": "Update Users in User Group",
+      "description": "Replaces the members of a user group. Whoever is not named is removed.",
+      "category": "miscellaneous",
+      "annotation": "update_users_in_user_group",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "usergroup",
+          "title": "User Group",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Pick a user group, or enter its handle or ID.",
+          "tooltip": "Pick a user group, or enter its handle or ID.",
+          "apiOperation": "get_group_options",
+          "placeholder": "@soc-oncall"
+        },
+        {
+          "name": "user_mail_list",
+          "title": "Users",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Email addresses or user IDs, separated by commas.",
+          "tooltip": "Email addresses or user IDs, separated by commas.",
+          "placeholder": "j.doe@example.com, U012ABCDEF"
+        },
+        {
+          "name": "include_count",
+          "title": "Include User Count",
+          "type": "checkbox",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Add the number of people in each user group.",
+          "tooltip": "Add the number of people in each user group.",
+          "value": false
+        },
+        {
+          "name": "team_id",
+          "title": "Workspace ID",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Only for an app installed on an Enterprise organization.",
+          "tooltip": "(Optional) Only for an app installed on an Enterprise organization."
+        }
+      ],
+      "output_schema": {
+        "ok": "",
+        "usergroup": {
+          "auto_provision": "",
+          "auto_type": "",
+          "created_by": "",
+          "date_create": "",
+          "date_delete": "",
+          "date_update": "",
+          "deleted_by": "",
+          "description": "",
+          "handle": "",
+          "id": "",
+          "is_external": "",
+          "is_subteam": "",
+          "is_usergroup": "",
+          "name": "",
+          "prefs": {
+            "channels": [
+              ""
+            ],
+            "groups": []
+          },
+          "team_id": "",
+          "updated_by": "",
+          "users": [
+            ""
+          ]
+        }
+      }
+    },
+    {
+      "operation": "upload_file",
+      "title": "Upload File",
+      "description": "Uploads a FortiSOAR file or attachment, and shares it in a channel or with a person.",
+      "category": "miscellaneous",
+      "annotation": "upload_file",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "path",
+          "title": "File From",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Where the file is in FortiSOAR.",
+          "tooltip": "Where the file is in FortiSOAR.",
+          "options": [
+            "Attachment ID",
+            "File IRI"
+          ],
+          "value": "Attachment ID",
+          "onchange": {
+            "Attachment ID": [
+              {
+                "name": "value",
+                "title": "Attachment ID",
+                "type": "text",
+                "required": true,
+                "editable": true,
+                "visible": true,
+                "description": "UUID of the attachment record.",
+                "tooltip": "UUID of the attachment record."
+              }
+            ],
+            "File IRI": [
+              {
+                "name": "value",
+                "title": "File IRI",
+                "type": "text",
+                "required": true,
+                "editable": true,
+                "visible": true,
+                "description": "Address of the file, for example /api/3/files/<uuid>.",
+                "tooltip": "Address of the file, for example /api/3/files/<uuid>."
+              }
+            ]
+          }
+        },
+        {
+          "name": "channel",
+          "title": "Channel",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Where to share it: a channel, or a person's email address. Empty: only the app sees the file.",
+          "tooltip": "Where to share it: a channel, or a person's email address. Empty: only the app sees the file.",
+          "apiOperation": "get_channel_options",
+          "placeholder": "#soc-alerts"
+        },
+        {
+          "name": "title",
+          "title": "Title",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Title in Slack. Empty: the file name.",
+          "tooltip": "(Optional) Title in Slack. Empty: the file name."
+        },
+        {
+          "name": "file_name",
+          "title": "File Name",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Another name for the file.",
+          "tooltip": "(Optional) Another name for the file."
+        },
+        {
+          "name": "comment",
+          "title": "Comment",
+          "type": "textarea",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Message shown with the file.",
+          "tooltip": "(Optional) Message shown with the file."
+        },
+        {
+          "name": "thread_ts",
+          "title": "Thread Timestamp",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "To answer in a thread: the timestamp of its first message.",
+          "tooltip": "To answer in a thread: the timestamp of its first message."
+        }
+      ],
+      "output_schema": {
+        "file": {
+          "id": "",
+          "title": ""
+        },
+        "files": [
+          {
+            "id": "",
+            "title": ""
+          }
+        ],
+        "ok": ""
+      }
+    },
+    {
+      "operation": "get_file_info",
+      "title": "Get File Information",
+      "description": "Returns the details of a file.",
+      "category": "investigation",
+      "annotation": "get_file_info",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "file_id",
+          "title": "File ID",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The ID of the file, for example F012ABCDEF.",
+          "tooltip": "The ID of the file, for example F012ABCDEF."
+        }
+      ],
+      "output_schema": {
+        "comments": [],
+        "file": {
+          "channels": [
+            ""
+          ],
+          "comments_count": "",
+          "created": "",
+          "display_as_bot": "",
+          "editable": "",
+          "external_type": "",
+          "file_access": "",
+          "filetype": "",
+          "groups": [],
+          "has_rich_preview": "",
+          "id": "",
+          "ims": [],
+          "is_external": "",
+          "is_public": "",
+          "is_starred": "",
+          "mimetype": "",
+          "mode": "",
+          "name": "",
+          "permalink": "",
+          "pretty_type": "",
+          "public_url_shared": "",
+          "shares": {},
+          "size": "",
+          "timestamp": "",
+          "title": "",
+          "url_private": "",
+          "url_private_download": "",
+          "user": "",
+          "user_team": "",
+          "username": ""
+        },
+        "ok": "",
+        "response_metadata": {
+          "next_cursor": ""
+        }
+      }
+    },
+    {
+      "operation": "delete_file",
+      "title": "Delete File",
+      "description": "Deletes a file the app has uploaded.",
+      "category": "miscellaneous",
+      "annotation": "delete_file",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "file_id",
+          "title": "File ID",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The ID of the file, for example F012ABCDEF.",
+          "tooltip": "The ID of the file, for example F012ABCDEF."
+        }
+      ],
+      "output_schema": {
+        "ok": ""
+      }
+    },
+    {
+      "operation": "call_api",
+      "title": "Call Any Slack Method",
+      "description": "Calls a Slack Web API method that has no operation of its own.",
+      "category": "miscellaneous",
+      "annotation": "call_api",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "method",
+          "title": "Method",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Name of the method in Slack's documentation.",
+          "tooltip": "Name of the method in Slack's documentation.",
+          "placeholder": "team.info"
+        },
+        {
+          "name": "arguments",
+          "title": "Arguments",
+          "type": "json",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "(Optional) Its arguments as a JSON object, without the token.",
+          "tooltip": "(Optional) Its arguments as a JSON object, without the token."
+        }
+      ],
+      "output_schema": {
+        "ok": "",
+        "team": {
+          "domain": "",
+          "email_domain": "",
+          "icon": {
+            "image_default": ""
+          },
+          "id": "",
+          "name": ""
+        }
+      }
+    },
+    {
+      "operation": "set_approval_channel",
+      "title": "Use for Manual Inputs",
+      "description": "Chooses the connector FortiSOAR uses when a Manual Input step goes to Slack. Run it once after installing. It changes a setting of FortiSOAR, for all playbooks.",
+      "category": "miscellaneous",
+      "annotation": "set_approval_channel",
+      "enabled": true,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "use",
+          "title": "Use",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The connector that posts the form and receives the answer.",
+          "tooltip": "The connector that posts the form and receives the answer.",
+          "options": [
+            "Slack v2",
+            "FortiSOAR's Slack connector"
+          ],
+          "value": "Slack v2"
+        }
+      ],
+      "output_schema": {
+        "channels": [
+          ""
+        ],
+        "connector": "",
+        "ok": ""
+      }
+    },
+    {
+      "operation": "get_channel_options",
+      "title": "Get Channel Options",
+      "description": "Fills the channel lists.",
+      "category": "investigation",
+      "annotation": "get_channel_options",
+      "enabled": true,
+      "visible": false,
+      "parameters": [],
+      "output_schema": [
+        ""
+      ]
+    },
+    {
+      "operation": "get_user_options",
+      "title": "Get User Options",
+      "description": "Fills the user lists.",
+      "category": "investigation",
+      "annotation": "get_user_options",
+      "enabled": true,
+      "visible": false,
+      "parameters": [],
+      "output_schema": [
+        ""
+      ]
+    },
+    {
+      "operation": "get_group_options",
+      "title": "Get User Group Options",
+      "description": "Fills the user group lists.",
+      "category": "investigation",
+      "annotation": "get_group_options",
+      "enabled": true,
+      "visible": false,
+      "parameters": [],
+      "output_schema": [
+        ""
+      ]
+    }
+  ]
+}
