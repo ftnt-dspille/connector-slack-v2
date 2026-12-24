@@ -20,7 +20,6 @@ from .client import GROUP_ID, SlackClient, SlackError, verifies
 
 logger = logging.getLogger('slack-v2')
 
-LOG_FOLDER = '/var/log/cyops/cyops-integrations'
 SILENCE = 60          # seconds without a word from Slack before we ask whether it is still there
 LONGEST_PAUSE = 60
 GIVE_UP = {'invalid_auth', 'not_authed', 'token_revoked', 'account_inactive', 'not_allowed_token_type'}
@@ -32,7 +31,7 @@ MENTION = re.compile(r'<@[UW][A-Z0-9]+>')
 def set_up_log():
     form = logging.Formatter('%(asctime)s %(levelname)s %(process)d %(message)s')
     try:
-        handler = logging.handlers.RotatingFileHandler(os.path.join(LOG_FOLDER, 'slack-v2-bot.log'),
+        handler = logging.handlers.RotatingFileHandler(os.path.join(bot.LOG_FOLDER, 'slack-v2-bot.log'),
                                                        maxBytes=5000000, backupCount=2)
     except OSError:
         handler = logging.StreamHandler(sys.stderr)

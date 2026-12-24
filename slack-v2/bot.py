@@ -18,12 +18,20 @@ from connectors.core.connector import ConnectorError, get_logger
 
 logger = get_logger('slack-v2')
 
+LOG_FOLDER = '/var/log/cyops/cyops-integrations'
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def folder():
-    """A folder only this user can read, for locks and states."""
-    path = os.path.join(tempfile.gettempdir(), 'slack-v2-bot-%d' % os.getuid())
+    """A folder only this user can read, for locks and states.
+
+    Not a temporary one where FortiSOAR runs: those differ between its processes and are cleaned while a bot lives,
+    and either would let a second bot start.
+    """
+    if os.access(LOG_FOLDER, os.W_OK):
+        path = os.path.join(LOG_FOLDER, '.slack-v2-bot')
+    else:
+        path = os.path.join(tempfile.gettempdir(), 'slack-v2-bot-%d' % os.getuid())
     os.makedirs(path, mode=0o700, exist_ok=True)
     state = os.lstat(path)
     if os.path.islink(path) or state.st_uid != os.getuid() or state.st_mode & 0o077:
