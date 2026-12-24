@@ -49,7 +49,8 @@ def _file(config_id, ending):
 def mark(config):
     """Changes whenever the settings or this connector's files change."""
     wanted = {k: config.get(k) for k in ('server_url', 'slack_token', 'app_token', 'verify_ssl', 'allowed_users')}
-    return hashlib.sha256((HERE + json.dumps(wanted, sort_keys=True, default=str)).encode()).hexdigest()
+    files = [(n, int(os.stat(os.path.join(HERE, n)).st_mtime)) for n in sorted(os.listdir(HERE)) if n.endswith('.py')]
+    return hashlib.sha256((HERE + str(files) + json.dumps(wanted, sort_keys=True, default=str)).encode()).hexdigest()
 
 
 def write_state(config_id, **state):
