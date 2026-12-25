@@ -8,7 +8,7 @@
   "data": [
     {
       "@type": "WorkflowCollection",
-      "name": "Sample - Slack v2 - 1.0.0",
+      "name": "Sample - Slack v2 - 1.0.1",
       "description": "Use-case playbooks for the Slack v2 connector: open and close an incident channel, get a decision from a person in Slack, warn a user about their account, and answer a command typed in Slack. Each does one job end to end and writes a plain-language summary.",
       "visible": true,
       "image": null,

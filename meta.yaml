@@ -1,0 +1,45 @@
+title: Slack v2
+summary: Sends messages, runs incident channels, and lets people answer playbook approvals and start playbooks from Slack.
+description: |
+  41 operations for messages, channels, people, user groups and files, and a bot. With the bot, people answer playbook approvals and start playbooks from Slack, and the playbook learns who it was. Written from scratch on Slack's public API. It installs beside the Slack connector that ships with FortiSOAR and keeps its operation names and fields.
+
+  **Tested against a mock only.** The operations, the bot and the five sample playbooks ran against a Slack mock that keeps its state. Nothing has run against a real Slack workspace yet, and two FortiSOAR nodes at once are not tested.
+
+  ## Set up
+
+  1. Create a Slack app from the [manifest](https://github.com/ftnt-dspille/connector-slack-v2/blob/main/docs/slack-app-manifest.yaml) and enter its bot token. Remove the scopes you do not need: the [permission list](https://github.com/ftnt-dspille/connector-slack-v2/blob/main/docs/permissions.md) names them per operation.
+  2. For the bot, create an app-level token with the scope `connections:write`, tick **Enable Slack Bot** and enter the token.
+  3. Fill in **Allowed Users**. Without it, everyone in the workspace can start your bot playbooks and answer any form they can see.
+  4. For approvals, install the solution pack **FortiSOAR For Slack** from the Content Hub, which adds Slack to the channels a manual input can go to. Then run the operation *Use for Manual Inputs* once.
+use_cases: [notification, case-management]
+tags: [approval, chatops, slack]
+author: ftnt-dspille
+author_id: 99558074
+version: 1.0.1
+license: MIT
+published: 2026-12-25
+source: https://github.com/ftnt-dspille/connector-slack-v2
+tests:
+  offline: true
+  e2e: false
+  coverage: 58.9
+tested:
+  - platform: 8.0.1
+    version: 1.0.1
+    result: ran
+    playbooks:
+      - 'Decide: Ask in Slack Before Isolating a Computer'
+    notes: >-
+      Run on a FortiSOAR box against a stateful Slack mock (mockpack), not against a real workspace. The approval was answered in the mock and came back
+      through the connector's own bot with the name of the person. The other four sample playbooks ran on 1.0.0, which works the same.
+  - platform: 8.0.1
+    version: 1.0.0
+    result: ran
+    playbooks:
+      - 'Respond: Open an Incident Channel'
+      - 'Decide: Ask in Slack Before Isolating a Computer'
+      - 'Notify: Warn a Person About Their Account'
+      - 'Close: Finish an Incident Channel'
+      - 'Slack Command: whois'
+    notes: >-
+      Run on a FortiSOAR box against a stateful Slack mock (mockpack), not against a real workspace. All five sample playbooks ran. Approvals were answered in the mock and came back through the connector's own bot with the name of the person; an unknown person was refused cleanly.

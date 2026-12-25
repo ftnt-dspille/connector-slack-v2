@@ -8,6 +8,7 @@ from connectors.core.connector import ConnectorError
 from conftest import part
 
 SHAPES = {}
+MODELS = part('typed.slack').OPERATION_MODELS
 
 
 def shape(value):
@@ -29,6 +30,8 @@ def do(run):
     def call(operation, **params):
         out = run(operation, **params)
         SHAPES[operation] = shape(out)
+        if operation in MODELS:
+            MODELS[operation].model_validate(out)
         return out
     return call
 
@@ -138,6 +141,7 @@ def test_every_operation_ran():
     from conftest import ROOT
     names = {o['operation'] for o in j.loads((ROOT / 'slack-v2/info.json').read_text())['operations']}
     assert names == set(part('operations').OPERATIONS)
+    assert names - set(MODELS) == {'get_channel_options', 'get_user_options', 'get_group_options'}
     if SHAPES:
         assert names - set(SHAPES) == set()
 

@@ -1,7 +1,7 @@
 {
   "name": "slack-v2",
   "label": "Slack v2",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Sends messages, runs incident channels, manages people, user groups and files in Slack. With the bot enabled, people answer playbook approvals and start playbooks from Slack, and the playbook learns who it was.",
   "publisher": "Community",
   "cs_approved": false,
